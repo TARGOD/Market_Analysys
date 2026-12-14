@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { TrendingUp, TrendingDown, BarChart3, AlertTriangle, Zap, Newspaper, Landmark } from 'lucide-react';
+import { AlertTriangle, Zap, Newspaper, Landmark } from 'lucide-react';
 import Card from '../components/Card';
 import PriceChange from '../components/PriceChange';
 import StatusBadge from '../components/StatusBadge';
