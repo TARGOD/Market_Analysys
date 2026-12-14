@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Landmark, AlertTriangle, ExternalLink } from 'lucide-react';
+import { Landmark, AlertTriangle, Calendar, Hash, Banknote } from 'lucide-react';
 import Card from '../components/Card';
 import StatusBadge from '../components/StatusBadge';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -47,14 +47,14 @@ export default function IPOCentre() {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       <div className="flex items-center gap-2">
         <Landmark className="w-5 h-5 text-primary" />
-        <h1 className="text-lg font-semibold text-text-primary">IPO Centre</h1>
+        <h1 className="text-base sm:text-lg font-semibold text-text-primary">IPO Centre</h1>
       </div>
 
-      <div className="flex items-start gap-2 bg-amber/5 border border-amber/20 rounded-lg p-3 text-xs text-text-secondary">
-        <AlertTriangle className="w-4 h-4 text-amber shrink-0 mt-0.5" />
+      <div className="flex items-start gap-2 bg-amber/5 border border-amber/20 rounded-lg p-2.5 sm:p-3 text-[10px] sm:text-xs text-text-secondary">
+        <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber shrink-0 mt-0.5" />
         <p>
           GMP (Grey Market Premium) data is unofficial and speculative. It is sourced from public forums
           and does not guarantee listing price. IPO subscription data may be delayed.
@@ -62,12 +62,12 @@ export default function IPOCentre() {
         </p>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
         {filters.map(({ key, label }) => (
           <button
             key={key}
             onClick={() => setFilter(key)}
-            className={`px-3 py-1.5 text-sm rounded-lg whitespace-nowrap transition-colors ${
+            className={`px-3 py-1.5 text-xs sm:text-sm rounded-lg whitespace-nowrap transition-colors ${
               filter === key
                 ? 'bg-primary text-white'
                 : 'bg-surface border border-border text-text-secondary hover:bg-surface-hover'
@@ -83,49 +83,82 @@ export default function IPOCentre() {
       ) : error ? (
         <ErrorMessage message={error} onRetry={refresh} />
       ) : filtered && filtered.length > 0 ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           {filtered.map((ipo) => (
             <Card key={ipo.name} className="hover:shadow-md transition-shadow">
               <div className="space-y-3">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h3 className="text-sm font-semibold text-text-primary">{ipo.name}</h3>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs text-text-muted">{ipo.type.toUpperCase()}</span>
+                {/* Header */}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold text-text-primary leading-tight">{ipo.name}</h3>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-[10px] sm:text-xs bg-surface-secondary text-text-muted px-1.5 py-0.5 rounded">
+                        {ipo.type.toUpperCase()}
+                      </span>
                       <StatusBadge type={ipo.status === 'closing_soon' ? 'open' : ipo.status === 'closed' ? 'closed' : ipo.status} />
                     </div>
                   </div>
                   {ipo.gmp !== undefined && (
-                    <div className="text-right">
-                      <span className="text-[10px] text-text-muted block">GMP*</span>
-                      <span className={`text-sm font-bold ${ipo.gmp >= 0 ? 'text-green' : 'text-red'}`}>
+                    <div className="text-right shrink-0">
+                      <span className="text-[9px] sm:text-[10px] text-text-muted block">GMP*</span>
+                      <span className={`text-sm sm:text-base font-bold ${ipo.gmp >= 0 ? 'text-green' : 'text-red'}`}>
                         {ipo.gmp > 0 ? '+' : ''}{ipo.gmp}
                       </span>
                     </div>
                   )}
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="bg-surface-secondary rounded-lg p-2">
-                    <span className="text-[10px] text-text-muted block">Price Band</span>
-                    <span className="text-xs font-semibold">{ipo.priceBand}</span>
+                {/* Key Details Grid */}
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                  <div className="bg-surface-secondary rounded-lg p-2 text-center">
+                    <div className="flex items-center justify-center gap-0.5 mb-0.5">
+                      <Banknote className="w-3 h-3 text-text-muted" />
+                      <span className="text-[9px] sm:text-[10px] text-text-muted">Price Band</span>
+                    </div>
+                    <span className="text-[11px] sm:text-xs font-semibold block truncate">{ipo.priceBand}</span>
                   </div>
-                  <div className="bg-surface-secondary rounded-lg p-2">
-                    <span className="text-[10px] text-text-muted block">Lot Size</span>
-                    <span className="text-xs font-semibold">{ipo.lotSize}</span>
-                  </div>
-                  <div className="bg-surface-secondary rounded-lg p-2">
-                    <span className="text-[10px] text-text-muted block">
-                      {ipo.status === 'listed' ? 'Listing' : 'Dates'}
+                  <div className="bg-surface-secondary rounded-lg p-2 text-center">
+                    <div className="flex items-center justify-center gap-0.5 mb-0.5">
+                      <Hash className="w-3 h-3 text-text-muted" />
+                      <span className="text-[9px] sm:text-[10px] text-text-muted">Lot Size</span>
+                    </div>
+                    <span className="text-[11px] sm:text-xs font-semibold">
+                      {ipo.lotSize > 0 ? ipo.lotSize : 'TBA'}
                     </span>
-                    <span className="text-xs font-semibold">
+                  </div>
+                  <div className="bg-surface-secondary rounded-lg p-2 text-center">
+                    <div className="flex items-center justify-center gap-0.5 mb-0.5">
+                      <Calendar className="w-3 h-3 text-text-muted" />
+                      <span className="text-[9px] sm:text-[10px] text-text-muted">
+                        {ipo.status === 'listed' ? 'Listed' : 'Dates'}
+                      </span>
+                    </div>
+                    <span className="text-[11px] sm:text-xs font-semibold truncate block">
                       {ipo.status === 'listed' && ipo.listingDate
                         ? ipo.listingDate
-                        : `${ipo.openDate} - ${ipo.closeDate}`}
+                        : ipo.openDate && ipo.closeDate
+                          ? `${ipo.openDate.split('-').slice(0, 2).join(' ')}`
+                          : ipo.openDate || 'TBA'}
                     </span>
                   </div>
                 </div>
 
+                {/* Issue Size if available */}
+                {(ipo as any).issueSize && (
+                  <div className="flex items-center justify-between bg-surface-secondary rounded-lg p-2 text-xs">
+                    <span className="text-text-muted">Issue Size</span>
+                    <span className="font-medium">{(ipo as any).issueSize} Cr</span>
+                  </div>
+                )}
+
+                {/* Full date range */}
+                {ipo.openDate && ipo.closeDate && (
+                  <div className="text-[10px] sm:text-xs text-text-muted">
+                    {ipo.openDate} &mdash; {ipo.closeDate}
+                  </div>
+                )}
+
+                {/* Subscription bars */}
                 {(ipo.subscriptionRetail !== undefined || ipo.subscriptionTotal !== undefined) && (
                   <div className="space-y-1.5">
                     <SubscriptionBar label="Retail" value={ipo.subscriptionRetail} />
@@ -135,6 +168,7 @@ export default function IPOCentre() {
                   </div>
                 )}
 
+                {/* Listing price */}
                 {ipo.status === 'listed' && ipo.listingPrice !== undefined && (
                   <div className="flex items-center justify-between bg-surface-secondary rounded-lg p-2.5">
                     <span className="text-xs text-text-muted">Listing Price</span>
@@ -149,9 +183,10 @@ export default function IPOCentre() {
                   </div>
                 )}
 
+                {/* GMP disclaimer */}
                 {ipo.gmp !== undefined && (
-                  <p className="text-[10px] text-text-muted italic">
-                    *GMP is unofficial and speculative. Last updated: {ipo.gmpUpdatedAt || 'unknown'}
+                  <p className="text-[9px] sm:text-[10px] text-text-muted italic">
+                    *GMP is unofficial and speculative. Source: {ipo.gmpUpdatedAt || 'public forums'}
                   </p>
                 )}
               </div>

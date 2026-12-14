@@ -28,36 +28,36 @@ export default function Overview() {
   const brief = useMarketData<DailyBrief>(briefFetcher, 300000);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       {/* Daily Brief */}
       {brief.data && (
         <Card className="bg-gradient-to-r from-primary/5 to-transparent">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center shrink-0 mt-0.5">
-              <Zap className="w-5 h-5 text-primary" />
+          <div className="flex items-start gap-2.5 sm:gap-3">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-primary/10 rounded-lg flex items-center justify-center shrink-0 mt-0.5">
+              <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 mb-1">
                 <h3 className="text-sm font-semibold text-text-primary">Daily Intelligence Brief</h3>
                 <span className="text-xs text-text-muted">{brief.data.date}</span>
               </div>
-              <p className="text-sm text-text-secondary mb-3">{brief.data.conclusion}</p>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-                <div className="bg-surface rounded-lg p-2.5 border border-border">
+              <p className="text-xs sm:text-sm text-text-secondary mb-3 leading-relaxed">{brief.data.conclusion}</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 text-xs">
+                <div className="bg-surface rounded-lg p-2 sm:p-2.5 border border-border">
                   <span className="text-text-muted block mb-0.5">Market Direction</span>
-                  <span className="font-medium text-text-primary">{brief.data.marketDirection}</span>
+                  <span className="font-medium text-text-primary text-[11px] sm:text-xs">{brief.data.marketDirection}</span>
                 </div>
-                <div className="bg-surface rounded-lg p-2.5 border border-border">
+                <div className="bg-surface rounded-lg p-2 sm:p-2.5 border border-border">
                   <span className="text-text-muted block mb-0.5">Strongest Sector</span>
-                  <span className="font-medium text-green">{brief.data.strongestSector}</span>
+                  <span className="font-medium text-green text-[11px] sm:text-xs">{brief.data.strongestSector}</span>
                 </div>
-                <div className="bg-surface rounded-lg p-2.5 border border-border">
+                <div className="bg-surface rounded-lg p-2 sm:p-2.5 border border-border">
                   <span className="text-text-muted block mb-0.5">Weakest Sector</span>
-                  <span className="font-medium text-red">{brief.data.weakestSector}</span>
+                  <span className="font-medium text-red text-[11px] sm:text-xs">{brief.data.weakestSector}</span>
                 </div>
-                <div className="bg-surface rounded-lg p-2.5 border border-border">
+                <div className="bg-surface rounded-lg p-2 sm:p-2.5 border border-border">
                   <span className="text-text-muted block mb-0.5">Key Risks</span>
-                  <span className="font-medium text-amber">{brief.data.risks.length} flagged</span>
+                  <span className="font-medium text-amber text-[11px] sm:text-xs">{brief.data.risks.length} flagged</span>
                 </div>
               </div>
             </div>
@@ -68,10 +68,10 @@ export default function Overview() {
 
       {/* Market Indices */}
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-base font-semibold text-text-primary">Market Indices</h2>
+        <div className="flex items-center justify-between mb-2 sm:mb-3">
+          <h2 className="text-sm sm:text-base font-semibold text-text-primary">Market Indices</h2>
           {indices.status && (
-            <div className="flex items-center gap-2 text-xs text-text-muted">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-text-muted">
               <StatusBadge type={indices.status.isOpen ? 'live' : 'eod'} />
               <span>Last: {indices.status.lastRefreshed}</span>
             </div>
@@ -82,17 +82,17 @@ export default function Overview() {
         ) : indices.error ? (
           <ErrorMessage message={indices.error} onRetry={indices.refresh} />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
             {indices.data?.map((index) => (
               <div
                 key={index.name}
-                className="bg-surface rounded-xl border border-border p-4 hover:shadow-sm transition-shadow"
+                className="bg-surface rounded-xl border border-border p-3 sm:p-4 hover:shadow-sm transition-shadow"
               >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-text-secondary">{index.name}</span>
+                <div className="flex items-center justify-between mb-1 sm:mb-2">
+                  <span className="text-[11px] sm:text-sm font-medium text-text-secondary truncate">{index.name}</span>
                   <StatusBadge type={index.dataType} />
                 </div>
-                <div className="text-2xl font-bold text-text-primary mb-1">
+                <div className="text-lg sm:text-2xl font-bold text-text-primary mb-0.5 sm:mb-1">
                   {index.value.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                 </div>
                 <PriceChange change={index.change} changePercent={index.changePercent} />
@@ -103,7 +103,7 @@ export default function Overview() {
       </div>
 
       {/* Gainers, Losers, Sectors Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
         {/* Top Gainers */}
         <Card
           title="Top Gainers"
@@ -117,13 +117,10 @@ export default function Overview() {
           ) : (
             <div className="divide-y divide-border">
               {gainers.data?.slice(0, 5).map((stock) => (
-                <div key={stock.symbol} className="flex items-center justify-between px-5 py-2.5 hover:bg-surface-hover transition-colors">
-                  <div>
-                    <span className="text-sm font-medium text-text-primary">{stock.symbol}</span>
-                    <span className="text-xs text-text-muted ml-2 hidden sm:inline">{stock.name}</span>
-                  </div>
+                <div key={stock.symbol} className="flex items-center justify-between px-3 sm:px-5 py-2 sm:py-2.5 hover:bg-surface-hover transition-colors">
+                  <span className="text-xs sm:text-sm font-medium text-text-primary">{stock.symbol}</span>
                   <div className="text-right">
-                    <div className="text-sm font-medium">{stock.price.toFixed(2)}</div>
+                    <div className="text-xs sm:text-sm font-medium">{stock.price.toFixed(2)}</div>
                     <PriceChange change={stock.change} changePercent={stock.changePercent} size="sm" />
                   </div>
                 </div>
@@ -148,13 +145,10 @@ export default function Overview() {
           ) : (
             <div className="divide-y divide-border">
               {losers.data?.slice(0, 5).map((stock) => (
-                <div key={stock.symbol} className="flex items-center justify-between px-5 py-2.5 hover:bg-surface-hover transition-colors">
-                  <div>
-                    <span className="text-sm font-medium text-text-primary">{stock.symbol}</span>
-                    <span className="text-xs text-text-muted ml-2 hidden sm:inline">{stock.name}</span>
-                  </div>
+                <div key={stock.symbol} className="flex items-center justify-between px-3 sm:px-5 py-2 sm:py-2.5 hover:bg-surface-hover transition-colors">
+                  <span className="text-xs sm:text-sm font-medium text-text-primary">{stock.symbol}</span>
                   <div className="text-right">
-                    <div className="text-sm font-medium">{stock.price.toFixed(2)}</div>
+                    <div className="text-xs sm:text-sm font-medium">{stock.price.toFixed(2)}</div>
                     <PriceChange change={stock.change} changePercent={stock.changePercent} size="sm" />
                   </div>
                 </div>
@@ -175,9 +169,9 @@ export default function Overview() {
           ) : (
             <div className="divide-y divide-border">
               {sectors.data?.slice(0, 7).map((sector) => (
-                <div key={sector.name} className="flex items-center justify-between px-5 py-2.5 hover:bg-surface-hover transition-colors">
-                  <span className="text-sm text-text-primary">{sector.name}</span>
-                  <span className={`text-sm font-medium ${sector.change >= 0 ? 'text-green' : 'text-red'}`}>
+                <div key={sector.name} className="flex items-center justify-between px-3 sm:px-5 py-2 sm:py-2.5 hover:bg-surface-hover transition-colors">
+                  <span className="text-xs sm:text-sm text-text-primary">{sector.name}</span>
+                  <span className={`text-xs sm:text-sm font-medium ${sector.change >= 0 ? 'text-green' : 'text-red'}`}>
                     {sector.change > 0 ? '+' : ''}{sector.change.toFixed(2)}%
                   </span>
                 </div>
@@ -191,7 +185,7 @@ export default function Overview() {
       </div>
 
       {/* News & IPO Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
         {/* Latest News */}
         <Card
           title="Latest News"
@@ -205,14 +199,14 @@ export default function Overview() {
           ) : (
             <div className="divide-y divide-border">
               {news.data?.slice(0, 5).map((item) => (
-                <div key={item.id} className="px-5 py-3 hover:bg-surface-hover transition-colors">
+                <div key={item.id} className="px-3 sm:px-5 py-2.5 sm:py-3 hover:bg-surface-hover transition-colors">
                   <div className="flex items-start gap-2">
-                    <Newspaper className="w-4 h-4 text-text-muted mt-0.5 shrink-0" />
+                    <Newspaper className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-text-muted mt-0.5 shrink-0" />
                     <div className="min-w-0">
-                      <h4 className="text-sm font-medium text-text-primary line-clamp-1">{item.title}</h4>
+                      <h4 className="text-xs sm:text-sm font-medium text-text-primary line-clamp-2">{item.title}</h4>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-xs text-text-muted">{item.source}</span>
-                        <span className={`text-xs px-1.5 py-0.5 rounded-full ${
+                        <span className="text-[10px] sm:text-xs text-text-muted">{item.source}</span>
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                           item.impact === 'positive' ? 'bg-green/10 text-green' :
                           item.impact === 'negative' ? 'bg-red/10 text-red' :
                           'bg-gray-100 text-text-muted'
@@ -244,19 +238,20 @@ export default function Overview() {
           ) : (
             <div className="divide-y divide-border">
               {ipos.data?.slice(0, 5).map((ipo) => (
-                <div key={ipo.name} className="px-5 py-3 hover:bg-surface-hover transition-colors">
+                <div key={ipo.name} className="px-3 sm:px-5 py-2.5 sm:py-3 hover:bg-surface-hover transition-colors">
                   <div className="flex items-start gap-2">
-                    <Landmark className="w-4 h-4 text-text-muted mt-0.5 shrink-0" />
+                    <Landmark className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-text-muted mt-0.5 shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-medium text-text-primary">{ipo.name}</h4>
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="text-xs sm:text-sm font-medium text-text-primary truncate">{ipo.name}</h4>
                         <StatusBadge type={ipo.status === 'closing_soon' ? 'open' : ipo.status} />
                       </div>
-                      <div className="flex items-center gap-3 mt-0.5 text-xs text-text-muted">
+                      <div className="flex items-center gap-2 sm:gap-3 mt-0.5 text-[10px] sm:text-xs text-text-muted flex-wrap">
                         <span>{ipo.priceBand}</span>
+                        {ipo.lotSize > 0 && <span>Lot: {ipo.lotSize}</span>}
                         <span>{ipo.type.toUpperCase()}</span>
                         {ipo.gmp !== undefined && (
-                          <span className={ipo.gmp >= 0 ? 'text-green' : 'text-red'}>
+                          <span className={ipo.gmp >= 0 ? 'text-green font-medium' : 'text-red font-medium'}>
                             GMP: {ipo.gmp > 0 ? '+' : ''}{ipo.gmp}*
                           </span>
                         )}
@@ -274,8 +269,8 @@ export default function Overview() {
       </div>
 
       {/* Disclaimer */}
-      <div className="flex items-start gap-2 bg-amber/5 border border-amber/20 rounded-lg p-3 text-xs text-text-secondary">
-        <AlertTriangle className="w-4 h-4 text-amber shrink-0 mt-0.5" />
+      <div className="flex items-start gap-2 bg-amber/5 border border-amber/20 rounded-lg p-2.5 sm:p-3 text-[10px] sm:text-xs text-text-secondary">
+        <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber shrink-0 mt-0.5" />
         <p>
           This platform is for informational and educational purposes only. It does not constitute investment advice.
           Stock market investments are subject to market risks. Past performance does not guarantee future results.

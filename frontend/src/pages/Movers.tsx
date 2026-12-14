@@ -10,58 +10,28 @@ import type { StockMover } from '../types/market';
 
 type Tab = 'gainers' | 'losers' | 'active';
 
-function StockTable({ stocks, showVolume }: { stocks: StockMover[]; showVolume?: boolean }) {
+function StockRow({ stock, showVolume }: { stock: StockMover; showVolume?: boolean }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full">
-        <thead>
-          <tr className="border-b border-border">
-            <th className="text-left text-xs font-medium text-text-muted px-4 py-2">Symbol</th>
-            <th className="text-left text-xs font-medium text-text-muted px-4 py-2 hidden md:table-cell">Name</th>
-            <th className="text-right text-xs font-medium text-text-muted px-4 py-2">Price</th>
-            <th className="text-right text-xs font-medium text-text-muted px-4 py-2">Change</th>
-            {showVolume && <th className="text-right text-xs font-medium text-text-muted px-4 py-2 hidden sm:table-cell">Volume</th>}
-            {stocks[0]?.sector && <th className="text-left text-xs font-medium text-text-muted px-4 py-2 hidden lg:table-cell">Sector</th>}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {stocks.map((stock) => (
-            <tr key={stock.symbol} className="hover:bg-surface-hover transition-colors">
-              <td className="px-4 py-2.5">
-                <span className="text-sm font-medium text-text-primary">{stock.symbol}</span>
-              </td>
-              <td className="px-4 py-2.5 hidden md:table-cell">
-                <span className="text-sm text-text-secondary">{stock.name}</span>
-              </td>
-              <td className="px-4 py-2.5 text-right">
-                <span className="text-sm font-medium">{stock.price.toFixed(2)}</span>
-              </td>
-              <td className="px-4 py-2.5 text-right">
-                <PriceChange change={stock.change} changePercent={stock.changePercent} size="sm" />
-              </td>
-              {showVolume && (
-                <td className="px-4 py-2.5 text-right hidden sm:table-cell">
-                  <span className="text-sm text-text-secondary">
-                    {(stock.volume / 100000).toFixed(1)}L
-                  </span>
-                  {stock.relativeVolume && stock.relativeVolume > 2 && (
-                    <span className="ml-1 text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded-full">
-                      {stock.relativeVolume.toFixed(1)}x
-                    </span>
-                  )}
-                </td>
-              )}
-              {stock.sector && (
-                <td className="px-4 py-2.5 hidden lg:table-cell">
-                  <span className="text-xs bg-surface-secondary text-text-secondary px-2 py-0.5 rounded-full">
-                    {stock.sector}
-                  </span>
-                </td>
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 hover:bg-surface-hover transition-colors">
+      <div className="min-w-0 flex-1">
+        <span className="text-xs sm:text-sm font-medium text-text-primary">{stock.symbol}</span>
+        {stock.sector && (
+          <span className="text-[10px] text-text-muted ml-1.5 hidden lg:inline">{stock.sector}</span>
+        )}
+      </div>
+      <div className="flex items-center gap-3 sm:gap-5">
+        <span className="text-xs sm:text-sm font-medium tabular-nums">{stock.price.toFixed(2)}</span>
+        <div className="w-24 sm:w-28 text-right">
+          <PriceChange change={stock.change} changePercent={stock.changePercent} size="sm" />
+        </div>
+        {showVolume && stock.volume > 0 && (
+          <span className="text-[10px] sm:text-xs text-text-muted tabular-nums w-16 text-right hidden sm:block">
+            {stock.volume >= 10000000
+              ? `${(stock.volume / 10000000).toFixed(1)}Cr`
+              : `${(stock.volume / 100000).toFixed(1)}L`}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -86,36 +56,50 @@ export default function Movers() {
   const currentData = tab === 'gainers' ? gainers : tab === 'losers' ? losers : active;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       <div className="flex items-center gap-2">
         <BarChart3 className="w-5 h-5 text-primary" />
-        <h1 className="text-lg font-semibold text-text-primary">Market Movers</h1>
+        <h1 className="text-base sm:text-lg font-semibold text-text-primary">Market Movers</h1>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2 overflow-x-auto -mx-1 px-1">
         {tabs.map(({ key, label, icon: Icon, color }) => (
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`flex items-center gap-1.5 px-4 py-2 text-sm rounded-lg transition-colors ${
+            className={`flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm rounded-lg whitespace-nowrap transition-colors ${
               tab === key
                 ? 'bg-primary text-white'
                 : 'bg-surface border border-border text-text-secondary hover:bg-surface-hover'
             }`}
           >
-            <Icon className={`w-4 h-4 ${tab === key ? 'text-white' : color}`} />
+            <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${tab === key ? 'text-white' : color}`} />
             {label}
           </button>
         ))}
       </div>
 
       <Card noPadding>
+        {/* Header */}
+        <div className="flex items-center justify-between px-3 sm:px-4 py-2 border-b border-border text-[10px] sm:text-xs font-medium text-text-muted">
+          <span>Symbol</span>
+          <div className="flex items-center gap-3 sm:gap-5">
+            <span>Price</span>
+            <span className="w-24 sm:w-28 text-right">Change</span>
+            {tab === 'active' && <span className="w-16 text-right hidden sm:block">Volume</span>}
+          </div>
+        </div>
+
         {currentData.loading && !currentData.data ? (
           <div className="p-6"><LoadingSpinner /></div>
         ) : currentData.error ? (
           <div className="p-6"><ErrorMessage message={currentData.error} onRetry={currentData.refresh} /></div>
         ) : currentData.data && currentData.data.length > 0 ? (
-          <StockTable stocks={currentData.data} showVolume={tab === 'active'} />
+          <div className="divide-y divide-border">
+            {currentData.data.map((stock) => (
+              <StockRow key={stock.symbol} stock={stock} showVolume={tab === 'active'} />
+            ))}
+          </div>
         ) : (
           <p className="text-sm text-text-muted text-center py-8">No data available</p>
         )}

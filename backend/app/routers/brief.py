@@ -1,7 +1,9 @@
 from fastapi import APIRouter
 from datetime import datetime
-from ..services.nse_service import nse_client
-from ..services.analysis_service import get_daily_brief
+from ..services.nse_service import nse_client, _cache as nse_cache
+from ..services.analysis_service import get_daily_brief, _cache as analysis_cache
+from ..services.news_service import _cache as news_cache
+from ..services.ipo_service import _cache as ipo_cache
 
 router = APIRouter(prefix="/api", tags=["brief"])
 
@@ -22,4 +24,8 @@ async def daily_brief():
 
 @router.post("/refresh")
 async def refresh_data():
-    return {"message": "Refresh triggered"}
+    nse_cache.clear()
+    analysis_cache.clear()
+    news_cache.clear()
+    ipo_cache.clear()
+    return {"message": "All caches cleared", "timestamp": datetime.now().isoformat()}

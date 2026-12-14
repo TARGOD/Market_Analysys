@@ -26,6 +26,17 @@ body {
 
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (max-width: 640px) {
+  html {
+    font-size: 15px;
+  }
 }
 
 ::-webkit-scrollbar {

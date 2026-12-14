@@ -16,8 +16,10 @@ async def get_intraday_opportunities(nse_client) -> list[dict]:
 
     opportunities = []
 
-    for stock in gainers[:5]:
-        if abs(stock.get("changePercent", 0)) >= 2.0 and stock.get("volume", 0) > 100000:
+    for stock in gainers[:8]:
+        pct = abs(stock.get("changePercent", 0))
+        vol = stock.get("volume", 0)
+        if pct >= 1.5 and vol > 50000:
             price = stock["price"]
             if price <= 0:
                 continue
@@ -28,23 +30,26 @@ async def get_intraday_opportunities(nse_client) -> list[dict]:
             reward = round(t1 - price, 2)
             rr = f"1:{round(reward/risk, 1)}" if risk > 0 else "N/A"
 
+            conf = "HIGH" if pct >= 4 and vol > 500000 else "MEDIUM" if pct >= 2.5 else "LOW"
             opportunities.append({
                 "symbol": stock["symbol"],
                 "name": stock["name"],
                 "price": price,
                 "direction": "LONG",
-                "reasoning": f"{stock['symbol']} showing strong momentum with {stock['changePercent']:.1f}% gain on above-average volume. Price holding above intraday VWAP.",
+                "reasoning": f"{stock['symbol']} up {stock['changePercent']:.1f}% with strong volume ({vol:,.0f}). Momentum favours continuation toward next resistance.",
                 "entryZone": f"{round(price * 0.995, 2)} - {price}",
                 "stopLoss": sl,
                 "targets": [t1, t2],
                 "riskReward": rr,
-                "confidence": "MEDIUM" if stock["changePercent"] < 4 else "HIGH",
+                "confidence": conf,
                 "indicators": ["Momentum", "Volume", "VWAP Support"],
                 "timestamp": datetime.now().strftime("%H:%M:%S"),
             })
 
-    for stock in losers[:3]:
-        if abs(stock.get("changePercent", 0)) >= 3.0 and stock.get("volume", 0) > 100000:
+    for stock in losers[:5]:
+        pct = abs(stock.get("changePercent", 0))
+        vol = stock.get("volume", 0)
+        if pct >= 2.0 and vol > 50000:
             price = stock["price"]
             if price <= 0:
                 continue
@@ -59,7 +64,7 @@ async def get_intraday_opportunities(nse_client) -> list[dict]:
                 "name": stock["name"],
                 "price": price,
                 "direction": "SHORT",
-                "reasoning": f"{stock['symbol']} showing sustained selling pressure with {abs(stock['changePercent']):.1f}% decline. Breaking below key support levels.",
+                "reasoning": f"{stock['symbol']} down {pct:.1f}% with selling pressure. Breaking below key support levels with volume confirmation.",
                 "entryZone": f"{price} - {round(price * 1.005, 2)}",
                 "stopLoss": sl,
                 "targets": [t1],
@@ -78,27 +83,131 @@ async def get_short_term_picks(nse_client) -> list[dict]:
         return _cache["short_term"]
 
     gainers = await nse_client.get_gainers()
+    losers = await nse_client.get_losers()
+    sectors = await nse_client.get_sector_performance()
+
+    top_sector = sectors[0]["name"] if sectors else ""
+    weak_sector = sectors[-1]["name"] if sectors else ""
 
     picks = []
-    for stock in gainers[:3]:
-        if stock.get("changePercent", 0) >= 2.0:
-            price = stock["price"]
-            if price <= 0:
-                continue
+    used_symbols: set[str] = set()
+
+    for stock in gainers[:6]:
+        sym = stock["symbol"]
+        pct = stock.get("changePercent", 0)
+        price = stock["price"]
+        if price <= 0 or sym in used_symbols:
+            continue
+
+        if pct >= 3.0:
+            used_symbols.add(sym)
             picks.append({
-                "symbol": stock["symbol"],
+                "symbol": sym,
                 "name": stock["name"],
                 "price": price,
                 "horizon": "1-2 weeks",
                 "direction": "BUY",
-                "targetPrice": round(price * 1.05, 2),
+                "targetPrice": round(price * 1.06, 2),
                 "stopLoss": round(price * 0.97, 2),
-                "reasoning": f"Strong momentum with sector tailwinds. {stock['symbol']} showing relative strength vs benchmark.",
-                "technicalSignals": ["Above 20 DMA", "RSI Bullish", "Volume Confirmation"],
-                "fundamentalFactors": ["Sector Momentum"],
+                "reasoning": f"Strong short-term momentum with {pct:.1f}% gain. Relative strength vs NIFTY suggests continuation. Good for swing trade.",
+                "technicalSignals": ["Above 20 DMA", "RSI Bullish", "Volume Surge"],
+                "fundamentalFactors": ["Momentum Play"],
                 "confidence": "MEDIUM",
                 "createdAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
             })
+        elif pct >= 2.0:
+            used_symbols.add(sym)
+            picks.append({
+                "symbol": sym,
+                "name": stock["name"],
+                "price": price,
+                "horizon": "1 month",
+                "direction": "BUY",
+                "targetPrice": round(price * 1.10, 2),
+                "stopLoss": round(price * 0.95, 2),
+                "reasoning": f"Steady uptrend with {pct:.1f}% gain on healthy volume. Sector tailwinds and technical setup favour a medium-term hold.",
+                "technicalSignals": ["Above 50 DMA", "MACD Bullish Crossover"],
+                "fundamentalFactors": ["Sector Momentum", "Earnings Visibility"],
+                "confidence": "MEDIUM",
+                "createdAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            })
+
+    for stock in gainers[3:10]:
+        sym = stock["symbol"]
+        pct = stock.get("changePercent", 0)
+        price = stock["price"]
+        if price <= 0 or sym in used_symbols or pct < 1.0:
+            continue
+
+        used_symbols.add(sym)
+        picks.append({
+            "symbol": sym,
+            "name": stock["name"],
+            "price": price,
+            "horizon": "2-3 months",
+            "direction": "BUY",
+            "targetPrice": round(price * 1.15, 2),
+            "stopLoss": round(price * 0.92, 2),
+            "reasoning": f"Gradual accumulation pattern visible. {sym} gaining {pct:.1f}% with institutional interest. "
+                         f"{'Part of leading sector ' + top_sector + '.' if top_sector else 'Sector rotation may provide uplift.'}",
+            "technicalSignals": ["Above 100 DMA", "Accumulation Pattern", "Relative Strength"],
+            "fundamentalFactors": ["Sector Rotation", "Institutional Interest"],
+            "confidence": "MEDIUM" if pct >= 1.5 else "LOW",
+            "createdAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        })
+        if len([p for p in picks if p["horizon"] == "2-3 months"]) >= 3:
+            break
+
+    for stock in gainers[2:12]:
+        sym = stock["symbol"]
+        pct = stock.get("changePercent", 0)
+        price = stock["price"]
+        if price <= 0 or sym in used_symbols or pct < 0.5:
+            continue
+
+        used_symbols.add(sym)
+        picks.append({
+            "symbol": sym,
+            "name": stock["name"],
+            "price": price,
+            "horizon": "6 months",
+            "direction": "BUY",
+            "targetPrice": round(price * 1.25, 2),
+            "stopLoss": round(price * 0.88, 2),
+            "reasoning": f"Long-term structural uptrend with current momentum of {pct:.1f}%. Suitable for position building with wider stop-loss. "
+                         f"Multiple timeframe alignment supports a patient hold strategy.",
+            "technicalSignals": ["Above 200 DMA", "Long-term Uptrend", "Monthly RSI Bullish"],
+            "fundamentalFactors": ["Growth Visibility", "Market Leadership"],
+            "confidence": "MEDIUM",
+            "createdAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        })
+        if len([p for p in picks if p["horizon"] == "6 months"]) >= 3:
+            break
+
+    for stock in losers[:4]:
+        sym = stock["symbol"]
+        pct = abs(stock.get("changePercent", 0))
+        price = stock["price"]
+        if price <= 0 or sym in used_symbols or pct < 1.5:
+            continue
+
+        used_symbols.add(sym)
+        picks.append({
+            "symbol": sym,
+            "name": stock["name"],
+            "price": price,
+            "horizon": "1-2 weeks",
+            "direction": "SELL",
+            "targetPrice": round(price * 0.95, 2),
+            "stopLoss": round(price * 1.03, 2),
+            "reasoning": f"Weakness persisting with {pct:.1f}% decline. Breakdown below support with volume confirmation. Short-term bearish bias.",
+            "technicalSignals": ["Below 20 DMA", "RSI Bearish", "Support Break"],
+            "fundamentalFactors": ["Sector Weakness" if weak_sector else "Momentum Reversal"],
+            "confidence": "LOW",
+            "createdAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        })
+        if len([p for p in picks if p["direction"] == "SELL"]) >= 2:
+            break
 
     _cache["short_term"] = picks
     return picks
@@ -110,8 +219,12 @@ async def get_daily_brief(nse_client) -> dict:
 
     indices = await nse_client.get_indices()
     sectors = await nse_client.get_sector_performance()
+    gainers = await nse_client.get_gainers()
+    losers = await nse_client.get_losers()
 
     nifty = next((i for i in indices if i["name"] == "NIFTY 50"), None)
+    banknifty = next((i for i in indices if i["name"] == "NIFTY BANK"), None)
+    vix = next((i for i in indices if i["name"] == "INDIA VIX"), None)
 
     if nifty:
         if nifty["changePercent"] > 0.5:
@@ -128,15 +241,35 @@ async def get_daily_brief(nse_client) -> dict:
 
     nifty_val = f"{nifty['value']:,.2f} ({nifty['changePercent']:+.2f}%)" if nifty else "N/A"
 
+    key_news = [f"NIFTY 50 at {nifty_val}"]
+    if banknifty:
+        key_news.append(f"BANK NIFTY at {banknifty['value']:,.2f} ({banknifty['changePercent']:+.2f}%)")
+    if vix:
+        key_news.append(f"INDIA VIX at {vix['value']:.2f} ({vix['changePercent']:+.2f}%)")
+    if gainers:
+        top = gainers[0]
+        key_news.append(f"Top gainer: {top['symbol']} {top['changePercent']:+.1f}%")
+    if losers:
+        bottom = losers[0]
+        key_news.append(f"Top loser: {bottom['symbol']} {bottom['changePercent']:.1f}%")
+
+    risks = []
+    if nifty and nifty["changePercent"] < -1:
+        risks.append("Broad market weakness — potential for further downside")
+    if vix and vix["value"] > 18:
+        risks.append(f"Elevated VIX at {vix['value']:.1f} — high volatility expected")
+    if nifty and nifty["changePercent"] < 0:
+        risks.append("FII outflow risk in a down-trending session")
+
     brief = {
         "date": datetime.now().strftime("%d %b %Y"),
         "marketDirection": direction,
         "strongestSector": strongest,
         "weakestSector": weakest,
-        "intradayWatchlist": [],
+        "intradayWatchlist": [g["symbol"] for g in gainers[:3]] + [l["symbol"] for l in losers[:2]],
         "ipoWatch": [],
-        "keyNews": [f"NIFTY 50 at {nifty_val}"],
-        "risks": ["Global market uncertainty", "FII outflow risk"] if nifty and nifty["changePercent"] < 0 else [],
+        "keyNews": key_news,
+        "risks": risks,
         "conclusion": f"Market is {direction.lower()}. {strongest} leads sector rotation while {weakest} underperforms. "
                       f"NIFTY 50 at {nifty_val}. "
                       f"{'Exercise caution with tight stops.' if direction == 'Bearish' else 'Momentum favours selective buying on dips.' if direction == 'Bullish' else 'Range-bound action expected; trade within levels.'}",

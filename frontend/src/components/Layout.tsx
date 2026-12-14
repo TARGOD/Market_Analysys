@@ -9,6 +9,8 @@ import {
   Search,
   Star,
   RefreshCw,
+  Menu,
+  X,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -23,8 +25,11 @@ const navItems = [
   { to: '/watchlist', label: 'Watchlist', icon: Star },
 ];
 
+const mobileNavItems = navItems.slice(0, 5);
+
 export default function Layout() {
   const [refreshing, setRefreshing] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -39,32 +44,42 @@ export default function Layout() {
   };
 
   return (
-    <div className="min-h-screen bg-bg">
+    <div className="min-h-screen bg-bg pb-16 md:pb-0">
+      {/* Header */}
       <header className="bg-surface border-b border-border sticky top-0 z-50">
-        <div className="max-w-[1400px] mx-auto px-4 h-14 flex items-center justify-between">
+        <div className="max-w-[1400px] mx-auto px-3 sm:px-4 h-12 sm:h-14 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-white" />
+            <div className="w-7 h-7 sm:w-8 sm:h-8 bg-primary rounded-lg flex items-center justify-center">
+              <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
             </div>
-            <span className="text-lg font-semibold text-text-primary">
+            <span className="text-base sm:text-lg font-semibold text-text-primary">
               StockPulse
             </span>
-            <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium ml-1">
+            <span className="text-[10px] sm:text-xs bg-primary/10 text-primary px-1.5 sm:px-2 py-0.5 rounded-full font-medium">
               INDIA
             </span>
           </div>
-          <button
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-text-secondary hover:text-primary hover:bg-primary/5 rounded-lg transition-colors disabled:opacity-50"
-          >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className="flex items-center gap-1 px-2 sm:px-3 py-1.5 text-xs sm:text-sm text-text-secondary hover:text-primary hover:bg-primary/5 rounded-lg transition-colors disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${refreshing ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">Refresh</span>
+            </button>
+            <button
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="md:hidden p-1.5 text-text-secondary hover:text-primary rounded-lg"
+            >
+              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
       </header>
 
-      <nav className="bg-surface border-b border-border overflow-x-auto">
+      {/* Desktop Nav */}
+      <nav className="hidden md:block bg-surface border-b border-border overflow-x-auto">
         <div className="max-w-[1400px] mx-auto px-4 flex gap-1">
           {navItems.map(({ to, label, icon: Icon }) => (
             <NavLink
@@ -86,9 +101,66 @@ export default function Layout() {
         </div>
       </nav>
 
-      <main className="max-w-[1400px] mx-auto px-4 py-5">
+      {/* Mobile Dropdown Menu */}
+      {menuOpen && (
+        <div className="md:hidden fixed inset-0 top-12 z-40 bg-black/30" onClick={() => setMenuOpen(false)}>
+          <div className="bg-surface border-b border-border shadow-lg" onClick={(e) => e.stopPropagation()}>
+            <div className="grid grid-cols-4 gap-1 p-3">
+              {navItems.map(({ to, label, icon: Icon }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={to === '/'}
+                  onClick={() => setMenuOpen(false)}
+                  className={({ isActive }) =>
+                    `flex flex-col items-center gap-1 p-2.5 rounded-xl text-center transition-colors ${
+                      isActive
+                        ? 'bg-primary/10 text-primary'
+                        : 'text-text-secondary hover:bg-surface-hover'
+                    }`
+                  }
+                >
+                  <Icon className="w-5 h-5" />
+                  <span className="text-[10px] font-medium leading-tight">{label}</span>
+                </NavLink>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <main className="max-w-[1400px] mx-auto px-3 sm:px-4 py-3 sm:py-5">
         <Outlet />
       </main>
+
+      {/* Mobile Bottom Nav */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-border z-50 safe-area-bottom">
+        <div className="flex justify-around items-center h-14">
+          {mobileNavItems.map(({ to, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === '/'}
+              className={({ isActive }) =>
+                `flex flex-col items-center justify-center gap-0.5 flex-1 h-full transition-colors ${
+                  isActive ? 'text-primary' : 'text-text-muted'
+                }`
+              }
+            >
+              <Icon className="w-5 h-5" />
+              <span className="text-[9px] font-medium">{label === 'IPO Centre' ? 'IPOs' : label}</span>
+            </NavLink>
+          ))}
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="flex flex-col items-center justify-center gap-0.5 flex-1 h-full text-text-muted"
+          >
+            <Menu className="w-5 h-5" />
+            <span className="text-[9px] font-medium">More</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }
