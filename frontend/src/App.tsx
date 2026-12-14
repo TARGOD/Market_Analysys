@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { HashRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import Overview from './pages/Overview';
 import Intraday from './pages/Intraday';
@@ -11,7 +11,7 @@ import Watchlist from './pages/Watchlist';
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Overview />} />
@@ -24,6 +24,6 @@ export default function App() {
           <Route path="watchlist" element={<Watchlist />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
