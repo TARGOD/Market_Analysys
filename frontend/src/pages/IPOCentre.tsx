@@ -8,7 +8,7 @@ import { useMarketData } from '../hooks/useMarketData';
 import { fetchIPOs } from '../services/api';
 import type { IPOData } from '../types/market';
 
-type Filter = 'all' | 'upcoming' | 'open' | 'listed';
+type Filter = 'all' | 'upcoming' | 'open' | 'listed' | 'closed';
 
 function SubscriptionBar({ label, value }: { label: string; value?: number }) {
   if (value === undefined) return null;
@@ -35,15 +35,24 @@ export default function IPOCentre() {
   const filtered = data?.filter((ipo) => {
     if (filter === 'all') return true;
     if (filter === 'open') return ipo.status === 'open' || ipo.status === 'closing_soon';
+    if (filter === 'closed') return ipo.status === 'closed';
     if (filter === 'listed') return ipo.status === 'listed';
     return ipo.status === filter;
   });
 
+  const counts = data ? {
+    open: data.filter(i => i.status === 'open' || i.status === 'closing_soon').length,
+    upcoming: data.filter(i => i.status === 'upcoming').length,
+    closed: data.filter(i => i.status === 'closed').length,
+    listed: data.filter(i => i.status === 'listed').length,
+  } : null;
+
   const filters: { key: Filter; label: string }[] = [
-    { key: 'all', label: 'All IPOs' },
-    { key: 'upcoming', label: 'Upcoming' },
-    { key: 'open', label: 'Open Now' },
-    { key: 'listed', label: 'Recently Listed' },
+    { key: 'all', label: `All (${data?.length || 0})` },
+    { key: 'open', label: `Open (${counts?.open || 0})` },
+    { key: 'upcoming', label: `Upcoming (${counts?.upcoming || 0})` },
+    { key: 'closed', label: `Closed (${counts?.closed || 0})` },
+    { key: 'listed', label: `Listed (${counts?.listed || 0})` },
   ];
 
   return (
@@ -95,7 +104,7 @@ export default function IPOCentre() {
                       <span className="text-[10px] sm:text-xs bg-surface-secondary text-text-muted px-1.5 py-0.5 rounded">
                         {ipo.type.toUpperCase()}
                       </span>
-                      <StatusBadge type={ipo.status === 'closing_soon' ? 'open' : ipo.status === 'closed' ? 'closed' : ipo.status} />
+                      <StatusBadge type={ipo.status as any} />
                     </div>
                   </div>
                   {ipo.gmp !== undefined && (
@@ -147,7 +156,7 @@ export default function IPOCentre() {
                 {(ipo as any).issueSize && (
                   <div className="flex items-center justify-between bg-surface-secondary rounded-lg p-2 text-xs">
                     <span className="text-text-muted">Issue Size</span>
-                    <span className="font-medium">{(ipo as any).issueSize} Cr</span>
+                    <span className="font-medium">{(ipo as any).issueSize}</span>
                   </div>
                 )}
 

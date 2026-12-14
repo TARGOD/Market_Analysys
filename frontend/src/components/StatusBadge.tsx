@@ -1,5 +1,5 @@
 interface StatusBadgeProps {
-  type: 'live' | 'delayed' | 'eod' | 'pending' | 'open' | 'closed' | 'upcoming';
+  type: 'live' | 'delayed' | 'eod' | 'pending' | 'open' | 'closed' | 'upcoming' | 'closing_soon' | 'listed';
 }
 
 const styles: Record<string, string> = {
@@ -8,8 +8,10 @@ const styles: Record<string, string> = {
   eod: 'bg-text-muted/10 text-text-muted',
   pending: 'bg-amber/10 text-amber',
   open: 'bg-green/10 text-green',
-  closed: 'bg-red/10 text-red',
+  closing_soon: 'bg-amber/10 text-amber',
+  closed: 'bg-text-muted/10 text-text-muted',
   upcoming: 'bg-primary/10 text-primary',
+  listed: 'bg-green/10 text-green',
 };
 
 const labels: Record<string, string> = {
@@ -18,8 +20,10 @@ const labels: Record<string, string> = {
   eod: 'EOD',
   pending: 'PENDING',
   open: 'OPEN',
+  closing_soon: 'CLOSING TODAY',
   closed: 'CLOSED',
   upcoming: 'UPCOMING',
+  listed: 'LISTED',
 };
 
 export default function StatusBadge({ type }: StatusBadgeProps) {
