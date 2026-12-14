@@ -1,0 +1,69 @@
+import axios from 'axios';
+import type { ApiResponse, IndexData, StockMover, SectorPerformance, IntradayOpportunity, NewsItem, IPOData, ShortTermPick, DailyBrief } from '../types/market';
+
+const api = axios.create({
+  baseURL: '/api',
+  timeout: 30000,
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    console.error('API Error:', error.response?.status, error.message);
+    return Promise.reject(error);
+  }
+);
+
+export async function fetchIndices(): Promise<ApiResponse<IndexData[]>> {
+  const { data } = await api.get('/market/indices');
+  return data;
+}
+
+export async function fetchTopGainers(segment?: string): Promise<ApiResponse<StockMover[]>> {
+  const { data } = await api.get('/market/gainers', { params: { segment } });
+  return data;
+}
+
+export async function fetchTopLosers(segment?: string): Promise<ApiResponse<StockMover[]>> {
+  const { data } = await api.get('/market/losers', { params: { segment } });
+  return data;
+}
+
+export async function fetchMostActive(): Promise<ApiResponse<StockMover[]>> {
+  const { data } = await api.get('/market/active');
+  return data;
+}
+
+export async function fetchSectorPerformance(): Promise<ApiResponse<SectorPerformance[]>> {
+  const { data } = await api.get('/market/sectors');
+  return data;
+}
+
+export async function fetchIntradayOpportunities(): Promise<ApiResponse<IntradayOpportunity[]>> {
+  const { data } = await api.get('/trading/intraday');
+  return data;
+}
+
+export async function fetchNews(category?: string): Promise<ApiResponse<NewsItem[]>> {
+  const { data } = await api.get('/news', { params: { category } });
+  return data;
+}
+
+export async function fetchIPOs(): Promise<ApiResponse<IPOData[]>> {
+  const { data } = await api.get('/ipo');
+  return data;
+}
+
+export async function fetchShortTermPicks(): Promise<ApiResponse<ShortTermPick[]>> {
+  const { data } = await api.get('/trading/short-term');
+  return data;
+}
+
+export async function fetchDailyBrief(): Promise<ApiResponse<DailyBrief>> {
+  const { data } = await api.get('/brief');
+  return data;
+}
+
+export async function refreshData(): Promise<void> {
+  await api.post('/refresh');
+}
