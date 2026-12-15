@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { fetchDeepDive } from '../services/api';
 import { Search, Loader2, TrendingUp, TrendingDown, Minus, ExternalLink, Brain, BarChart3, Newspaper, Activity } from 'lucide-react';
 
@@ -32,6 +33,7 @@ const sigColor = (s: string) => s === 'bullish' || s === 'above' ? 'text-green-6
 const sigBg = (s: string) => s === 'bullish' || s === 'above' ? 'bg-green-50 border-green-200' : s === 'bearish' || s === 'below' ? 'bg-red-50 border-red-200' : 'bg-yellow-50 border-yellow-200';
 
 export default function StockDeepDive() {
+  const [searchParams] = useSearchParams();
   const [symbol, setSymbol] = useState('');
   const [data, setData] = useState<DeepDiveData | null>(null);
   const [loading, setLoading] = useState(false);
@@ -53,6 +55,11 @@ export default function StockDeepDive() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const sym = searchParams.get('symbol');
+    if (sym && !data && !loading) analyze(sym);
+  }, [searchParams]);
 
   return (
     <div className="space-y-4">
@@ -118,6 +125,51 @@ export default function StockDeepDive() {
               </div>
             </div>
           </div>
+
+          {/* AI Verdict */}
+          {data.verdict && (
+            <div className={`border rounded-xl p-4 ${
+              data.verdict.verdict === 'Bullish' ? 'bg-green-50 border-green-200' :
+              data.verdict.verdict === 'Bearish' ? 'bg-red-50 border-red-200' : 'bg-yellow-50 border-yellow-200'
+            }`}>
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <span className={`text-lg font-bold ${
+                    data.verdict.verdict === 'Bullish' ? 'text-green-700' :
+                    data.verdict.verdict === 'Bearish' ? 'text-red-600' : 'text-yellow-700'
+                  }`}>{data.verdict.verdict}</span>
+                  <span className="text-xs text-text-muted">Confidence: {data.verdict.confidence}%</span>
+                </div>
+                <div className={`text-sm font-bold px-3 py-1 rounded-full ${
+                  data.verdict.score > 0 ? 'bg-green-100 text-green-700' :
+                  data.verdict.score < 0 ? 'bg-red-100 text-red-600' : 'bg-yellow-100 text-yellow-700'
+                }`}>{data.verdict.score > 0 ? '+' : ''}{data.verdict.score}/10</div>
+              </div>
+              <p className="text-sm text-text-secondary mb-3">{data.verdict.text}</p>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {data.verdict.bullish_reasons.length > 0 && (
+                  <div>
+                    <div className="text-[10px] font-semibold text-green-700 uppercase mb-1">Bullish factors</div>
+                    {data.verdict.bullish_reasons.map((r: string, i: number) => (
+                      <div key={i} className="flex items-center gap-1.5 text-xs text-green-700">
+                        <TrendingUp className="w-3 h-3 shrink-0" /> {r}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {data.verdict.bearish_reasons.length > 0 && (
+                  <div>
+                    <div className="text-[10px] font-semibold text-red-600 uppercase mb-1">Bearish factors</div>
+                    {data.verdict.bearish_reasons.map((r: string, i: number) => (
+                      <div key={i} className="flex items-center gap-1.5 text-xs text-red-600">
+                        <TrendingDown className="w-3 h-3 shrink-0" /> {r}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Price + Overall Signal */}
           <div className="grid sm:grid-cols-2 gap-3">

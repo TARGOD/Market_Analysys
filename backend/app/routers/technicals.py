@@ -288,3 +288,142 @@ async def get_overview():
     }
     _cache["tech_overview"] = response
     return response
+
+
+@router.get("/scan")
+async def scan_signals():
+    """Scan all stocks for active technical events: RSI extremes, MACD crossovers, SMA crosses."""
+    if "tech_scan" in _cache:
+        return _cache["tech_scan"]
+
+    import asyncio
+
+    async def detect_events(sym):
+        chart = await _fetch_history(sym, period="6mo", interval="1d")
+        if not chart:
+            return []
+        closes = _get_closes(chart)
+        if len(closes) < 30:
+            return []
+        meta = chart.get("meta", {})
+        price = meta.get("regularMarketPrice", closes[-1])
+        name = meta.get("shortName", sym)
+        events = []
+
+        # RSI events
+        rsi = _calc_rsi(closes)
+        if rsi is not None:
+            if rsi <= 30:
+                events.append({
+                    "symbol": sym, "name": name, "price": round(price, 2),
+                    "type": "rsi_oversold", "severity": "high",
+                    "title": f"{sym} RSI oversold at {rsi}",
+                    "description": f"RSI dropped to {rsi} (below 30). Stock may be undervalued — potential bounce opportunity. Check fundamentals before acting.",
+                    "value": rsi,
+                })
+            elif rsi >= 70:
+                events.append({
+                    "symbol": sym, "name": name, "price": round(price, 2),
+                    "type": "rsi_overbought", "severity": "high",
+                    "title": f"{sym} RSI overbought at {rsi}",
+                    "description": f"RSI climbed to {rsi} (above 70). Stock may be overvalued — potential pullback risk. Consider booking profits if holding.",
+                    "value": rsi,
+                })
+
+        # MACD crossover detection (compare last 2 bars)
+        ema12 = _calc_ema(closes, 12)
+        ema26 = _calc_ema(closes, 26)
+        if len(ema12) >= 2 and len(ema26) >= 2:
+            offset = len(ema12) - len(ema26)
+            macd_now = ema12[-1 + offset] - ema26[-1] if offset >= 0 else 0
+            macd_prev = ema12[-2 + offset] - ema26[-2] if offset >= 0 else 0
+            signal_line = _calc_ema(
+                [ema12[i + offset] - ema26[i] for i in range(len(ema26))], 9
+            )
+            if len(signal_line) >= 2:
+                sig_now = signal_line[-1]
+                sig_prev = signal_line[-2]
+                if macd_prev <= sig_prev and macd_now > sig_now:
+                    events.append({
+                        "symbol": sym, "name": name, "price": round(price, 2),
+                        "type": "macd_bullish_cross", "severity": "medium",
+                        "title": f"{sym} MACD bullish crossover",
+                        "description": "MACD line crossed above signal line. This often indicates the start of upward momentum. Stronger if accompanied by rising volume.",
+                        "value": round(macd_now, 2),
+                    })
+                elif macd_prev >= sig_prev and macd_now < sig_now:
+                    events.append({
+                        "symbol": sym, "name": name, "price": round(price, 2),
+                        "type": "macd_bearish_cross", "severity": "medium",
+                        "title": f"{sym} MACD bearish crossover",
+                        "description": "MACD line crossed below signal line. This often indicates the start of downward momentum. Consider stop-losses if holding.",
+                        "value": round(macd_now, 2),
+                    })
+
+        # Golden Cross / Death Cross (SMA 50 vs 200)
+        if len(closes) >= 202:
+            sma50_now = sum(closes[-50:]) / 50
+            sma50_prev = sum(closes[-51:-1]) / 50
+            sma200_now = sum(closes[-200:]) / 200
+            sma200_prev = sum(closes[-201:-1]) / 200
+            if sma50_prev <= sma200_prev and sma50_now > sma200_now:
+                events.append({
+                    "symbol": sym, "name": name, "price": round(price, 2),
+                    "type": "golden_cross", "severity": "high",
+                    "title": f"{sym} Golden Cross detected",
+                    "description": "50-day SMA crossed above 200-day SMA. This is a major bullish signal indicating potential long-term uptrend. Historically one of the strongest technical signals.",
+                    "value": None,
+                })
+            elif sma50_prev >= sma200_prev and sma50_now < sma200_now:
+                events.append({
+                    "symbol": sym, "name": name, "price": round(price, 2),
+                    "type": "death_cross", "severity": "high",
+                    "title": f"{sym} Death Cross detected",
+                    "description": "50-day SMA crossed below 200-day SMA. This is a major bearish signal indicating potential long-term downtrend. Often triggers institutional selling.",
+                    "value": None,
+                })
+
+        # Volume spike (if volume data available)
+        volumes = chart.get("indicators", {}).get("quote", [{}])[0].get("volume", [])
+        volumes = [v for v in volumes if v is not None and v > 0]
+        if len(volumes) >= 21:
+            avg_vol = sum(volumes[-21:-1]) / 20
+            if avg_vol > 0 and volumes[-1] > avg_vol * 2:
+                events.append({
+                    "symbol": sym, "name": name, "price": round(price, 2),
+                    "type": "volume_spike", "severity": "medium",
+                    "title": f"{sym} unusual volume ({volumes[-1] / avg_vol:.1f}x average)",
+                    "description": f"Today's volume is {volumes[-1] / avg_vol:.1f}x the 20-day average. Unusual volume often precedes significant price moves. Check for news or events.",
+                    "value": round(volumes[-1] / avg_vol, 1),
+                })
+
+        return events
+
+    tasks = [detect_events(s) for s in TOP_SYMBOLS]
+    raw = await asyncio.gather(*tasks, return_exceptions=True)
+    all_events = []
+    for r in raw:
+        if isinstance(r, list):
+            all_events.extend(r)
+
+    severity_order = {"high": 0, "medium": 1, "low": 2}
+    all_events.sort(key=lambda e: severity_order.get(e.get("severity", "low"), 2))
+
+    response = {
+        "events": all_events,
+        "total": len(all_events),
+        "summary": {
+            "rsi_oversold": sum(1 for e in all_events if e["type"] == "rsi_oversold"),
+            "rsi_overbought": sum(1 for e in all_events if e["type"] == "rsi_overbought"),
+            "macd_bullish": sum(1 for e in all_events if e["type"] == "macd_bullish_cross"),
+            "macd_bearish": sum(1 for e in all_events if e["type"] == "macd_bearish_cross"),
+            "golden_cross": sum(1 for e in all_events if e["type"] == "golden_cross"),
+            "death_cross": sum(1 for e in all_events if e["type"] == "death_cross"),
+            "volume_spike": sum(1 for e in all_events if e["type"] == "volume_spike"),
+        },
+        "disclaimer": "Technical signals are pattern-based observations, not predictions. They can and do fail. Never rely on a single indicator. Always combine with fundamental analysis and risk management.",
+        "scannedStocks": len(TOP_SYMBOLS),
+        "timestamp": datetime.utcnow().isoformat(),
+    }
+    _cache["tech_scan"] = response
+    return response

@@ -184,6 +184,79 @@ async def deep_dive(symbol: str):
     elif news_mood == "Negative":
         summary_parts.append("News sentiment is negative — watch for further weakness.")
 
+    # 6) AI Verdict — structured assessment
+    score = 0  # -10 to +10 scale
+    reasons_bull = []
+    reasons_bear = []
+
+    if rsi_val:
+        if rsi_val < 30:
+            score += 2; reasons_bull.append("RSI oversold — potential bounce")
+        elif rsi_val < 40:
+            score += 1; reasons_bull.append("RSI approaching oversold")
+        elif rsi_val > 70:
+            score -= 2; reasons_bear.append("RSI overbought — pullback risk")
+        elif rsi_val > 60:
+            score -= 1; reasons_bear.append("RSI elevated")
+
+    if macd_val:
+        if macd_val > 0:
+            score += 1; reasons_bull.append("MACD positive — upward momentum")
+        else:
+            score -= 1; reasons_bear.append("MACD negative — downward momentum")
+
+    if sma20 and price > sma20:
+        score += 1; reasons_bull.append("Above 20-day SMA")
+    elif sma20:
+        score -= 1; reasons_bear.append("Below 20-day SMA")
+
+    if sma50 and price > sma50:
+        score += 1; reasons_bull.append("Above 50-day SMA")
+    elif sma50:
+        score -= 1; reasons_bear.append("Below 50-day SMA")
+
+    if sma200 and price > sma200:
+        score += 2; reasons_bull.append("Above 200-day SMA — long-term uptrend")
+    elif sma200:
+        score -= 2; reasons_bear.append("Below 200-day SMA — long-term downtrend")
+
+    if news_mood == "Positive":
+        score += 1; reasons_bull.append("Positive news sentiment")
+    elif news_mood == "Negative":
+        score -= 1; reasons_bear.append("Negative news sentiment")
+
+    # Volume trend
+    if volumes and len(volumes) >= 10:
+        recent_avg = sum(volumes[-5:]) / 5
+        older_avg = sum(volumes[-10:-5]) / 5
+        if older_avg > 0 and recent_avg > older_avg * 1.5:
+            if cp and cp > 0:
+                score += 1; reasons_bull.append("Rising volume on up move")
+            else:
+                score -= 1; reasons_bear.append("Rising volume on down move")
+
+    score = max(-10, min(10, score))
+    if score >= 3:
+        verdict = "Bullish"
+        verdict_text = "Technical indicators and sentiment lean bullish. Consider as a potential opportunity, but always use stop-losses."
+    elif score <= -3:
+        verdict = "Bearish"
+        verdict_text = "Technical indicators and sentiment lean bearish. Caution advised — wait for reversal confirmation before entering."
+    else:
+        verdict = "Neutral"
+        verdict_text = "Mixed signals — no clear direction. Wait for a stronger setup or confirmation before making moves."
+
+    confidence = min(abs(score) * 10, 90)
+
+    ai_verdict = {
+        "verdict": verdict,
+        "score": score,
+        "confidence": confidence,
+        "text": verdict_text,
+        "bullish_reasons": reasons_bull,
+        "bearish_reasons": reasons_bear,
+    }
+
     result = {
         "symbol": symbol.upper().replace(".NS", ""),
         **price_data,
@@ -191,7 +264,8 @@ async def deep_dive(symbol: str):
         "performance": perf,
         "news": {"items": news_items, "mood": news_mood, "positive": pos, "negative": neg, "neutral": len(news_items) - pos - neg},
         "summary": " ".join(summary_parts),
-        "disclaimer": "This is automated analysis based on mathematical indicators and keyword sentiment — not investment advice. Data delayed ~15 min via Yahoo Finance.",
+        "verdict": ai_verdict,
+        "disclaimer": "This is automated analysis based on mathematical indicators and keyword sentiment — not investment advice. Never rely solely on automated signals. Data delayed ~15 min via Yahoo Finance.",
     }
     _cache[cache_key] = result
     return result

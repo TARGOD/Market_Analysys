@@ -94,6 +94,11 @@ export async function fetchTechnicalOverview(): Promise<any> {
   return data;
 }
 
+export async function fetchTechnicalScan(): Promise<any> {
+  const { data } = await api.get('/technicals/scan');
+  return data;
+}
+
 export async function fetchTechnicalSignals(symbol: string): Promise<any> {
   const { data } = await api.get(`/technicals/signals/${symbol}`);
   return data;
