@@ -24,6 +24,14 @@ interface DeepDiveData {
   performance: Record<string, number>;
   news: { items: { title: string; link: string; source: string; sentiment: { label: string; score: number } }[]; mood: string; positive: number; negative: number; neutral: number };
   summary: string;
+  verdict?: {
+    verdict: string;
+    score: number;
+    confidence: number;
+    text: string;
+    bullish_reasons: string[];
+    bearish_reasons: string[];
+  };
   disclaimer: string;
 }
 
