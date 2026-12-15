@@ -133,37 +133,40 @@ export default function TechnicalSignals() {
       )}
 
       <div className="flex flex-col lg:flex-row gap-4">
-        {/* Stock List */}
+        {/* Stock List — card layout */}
         <div className="flex-1">
-          <div className="bg-surface border border-border rounded-xl overflow-hidden">
-            <div className="grid grid-cols-[1fr_80px_80px_80px_80px_80px] gap-1 px-4 py-2.5 text-xs font-medium text-text-secondary border-b border-border bg-surface-hover/50">
-              <span>Stock</span>
-              <span className="text-center">Price</span>
-              <span className="text-center">RSI</span>
-              <span className="text-center">MACD</span>
-              <span className="text-center">SMA</span>
-              <span className="text-center">Overall</span>
-            </div>
-            <div className="max-h-[600px] overflow-y-auto">
-              {filtered.map((s) => (
-                <button key={s.symbol} onClick={() => handleSelect(s.symbol)}
-                  className={`w-full grid grid-cols-[1fr_80px_80px_80px_80px_80px] gap-1 px-4 py-3 text-sm border-b border-border/50 hover:bg-primary/5 transition-colors ${selected?.symbol === s.symbol ? 'bg-primary/10' : ''}`}>
-                  <div className="text-left">
-                    <div className="font-medium text-text-primary">{s.symbol}</div>
-                    <div className={`text-xs ${s.changePercent >= 0 ? 'text-green-600' : 'text-red-500'}`}>
+          <div className="grid gap-2 max-h-[650px] overflow-y-auto pr-1">
+            {filtered.map((s) => (
+              <button key={s.symbol} onClick={() => handleSelect(s.symbol)}
+                className={`w-full text-left bg-surface border rounded-xl p-4 hover:shadow-sm transition-all ${selected?.symbol === s.symbol ? 'border-primary ring-1 ring-primary/30' : 'border-border hover:border-primary/20'}`}>
+                <div className="flex items-center justify-between mb-2">
+                  <div>
+                    <span className="font-semibold text-text-primary">{s.symbol}</span>
+                    <span className="text-sm text-text-secondary ml-2">₹{s.price.toLocaleString()}</span>
+                    <span className={`text-xs ml-2 ${s.changePercent >= 0 ? 'text-green-600' : 'text-red-500'}`}>
                       {s.changePercent >= 0 ? '+' : ''}{s.changePercent}%
-                    </div>
+                    </span>
                   </div>
-                  <div className="text-center text-text-primary">₹{s.price.toLocaleString()}</div>
-                  <div className="flex justify-center"><SignalIcon signal={s.rsiSignal} /></div>
-                  <div className="flex justify-center"><SignalIcon signal={s.macdSignal} /></div>
-                  <div className="flex justify-center"><SignalIcon signal={s.smaSignal} /></div>
-                  <div className={`text-center text-xs font-medium px-2 py-1 rounded-full ${signalBg(s.overall)} ${signalColor(s.overall)}`}>
+                  <div className={`text-xs font-medium px-3 py-1 rounded-full ${signalBg(s.overall)} ${signalColor(s.overall)}`}>
                     {s.overall}
                   </div>
-                </button>
-              ))}
-            </div>
+                </div>
+                <div className="flex gap-3">
+                  <div className={`flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg ${signalBg(s.rsiSignal)}`}>
+                    <SignalIcon signal={s.rsiSignal} />
+                    <span className={`font-medium ${signalColor(s.rsiSignal)}`}>RSI {s.rsi !== null ? Math.round(s.rsi) : '—'}</span>
+                  </div>
+                  <div className={`flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg ${signalBg(s.macdSignal)}`}>
+                    <SignalIcon signal={s.macdSignal} />
+                    <span className={`font-medium ${signalColor(s.macdSignal)}`}>MACD</span>
+                  </div>
+                  <div className={`flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg ${signalBg(s.smaSignal)}`}>
+                    <SignalIcon signal={s.smaSignal} />
+                    <span className={`font-medium ${signalColor(s.smaSignal)}`}>SMA</span>
+                  </div>
+                </div>
+              </button>
+            ))}
           </div>
         </div>
 
