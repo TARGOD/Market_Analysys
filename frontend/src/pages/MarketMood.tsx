@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { fetchMoodIndex } from '../services/api';
-import { Gauge, Loader2, Info, X, TrendingUp, TrendingDown, ChevronDown, ChevronUp } from 'lucide-react';
+import { Gauge, Loader2, Info, X, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface MoodData {
   score: number;

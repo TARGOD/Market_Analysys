@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Bell, Plus, Trash2, X, TrendingUp, TrendingDown, Info, CheckCircle, AlertTriangle } from 'lucide-react';
+import { Bell, Plus, Trash2, X, TrendingUp, TrendingDown, Info, CheckCircle } from 'lucide-react';
 
 interface PriceAlert {
   id: string;

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { fetchSentimentNews } from '../services/api';
-import { MessageSquare, Loader2, TrendingUp, TrendingDown, Minus, ExternalLink, Filter, Info, X } from 'lucide-react';
+import { MessageSquare, Loader2, TrendingUp, TrendingDown, Minus, ExternalLink, Info, X } from 'lucide-react';
 
 interface NewsItem {
   title: string;

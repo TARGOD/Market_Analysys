@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { fetchScreener } from '../services/api';
-import { GitCompare, Loader2, Plus, X, ArrowUpDown, Info } from 'lucide-react';
+import { GitCompare, Loader2, Plus, X, Info } from 'lucide-react';
 
 interface StockData {
   symbol: string;
@@ -52,16 +52,16 @@ export default function PeerCompare() {
 
   const removeStock = (sym: string) => setSelected(selected.filter(s => s !== sym));
 
-  const metrics = [
-    { key: 'price', label: 'Price', format: (v: number) => `₹${v.toLocaleString()}`, highlight: 'none' as const },
-    { key: 'changePercent', label: 'Day change', format: (v: number) => `${v >= 0 ? '+' : ''}${v}%`, highlight: 'high' as const },
-    { key: 'volume', label: 'Volume', format: (v: number) => v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : String(v), highlight: 'high' as const },
-    { key: 'dayHigh', label: 'Day high', format: (v: number) => `₹${v.toLocaleString()}`, highlight: 'none' as const },
-    { key: 'dayLow', label: 'Day low', format: (v: number) => `₹${v.toLocaleString()}`, highlight: 'none' as const },
-    { key: 'dayRangePct', label: 'Day range %', format: (v: number) => `${v}%`, highlight: 'high' as const },
-    { key: 'prevClose', label: 'Prev close', format: (v: number) => `₹${v.toLocaleString()}`, highlight: 'none' as const },
-    { key: 'mcapWeight', label: 'NIFTY weight', format: (v: number) => `${v}%`, highlight: 'high' as const },
-    { key: 'sector', label: 'Sector', format: (v: string) => v, highlight: 'none' as const },
+  const metrics: { key: string; label: string; format: (v: any) => string; highlight: 'none' | 'high' }[] = [
+    { key: 'price', label: 'Price', format: (v) => `₹${v.toLocaleString()}`, highlight: 'none' },
+    { key: 'changePercent', label: 'Day change', format: (v) => `${v >= 0 ? '+' : ''}${v}%`, highlight: 'high' },
+    { key: 'volume', label: 'Volume', format: (v) => v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : String(v), highlight: 'high' },
+    { key: 'dayHigh', label: 'Day high', format: (v) => `₹${v.toLocaleString()}`, highlight: 'none' },
+    { key: 'dayLow', label: 'Day low', format: (v) => `₹${v.toLocaleString()}`, highlight: 'none' },
+    { key: 'dayRangePct', label: 'Day range %', format: (v) => `${v}%`, highlight: 'high' },
+    { key: 'prevClose', label: 'Prev close', format: (v) => `₹${v.toLocaleString()}`, highlight: 'none' },
+    { key: 'mcapWeight', label: 'NIFTY weight', format: (v) => `${v}%`, highlight: 'high' },
+    { key: 'sector', label: 'Sector', format: (v) => v, highlight: 'none' },
   ];
 
   if (loading) return (
