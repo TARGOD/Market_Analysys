@@ -53,7 +53,19 @@ const navItems = [
   { to: '/alerts', label: 'Alerts', icon: Bell },
 ];
 
-const mobileNavItems = navItems.slice(0, 5);
+const mobileNavItems = [
+  { to: '/', label: 'Home', icon: LayoutDashboard },
+  { to: '/deep-dive', label: 'Dive', icon: Brain },
+  { to: '/mood', label: 'Mood', icon: Gauge },
+  { to: '/alerts', label: 'Alerts', icon: Bell },
+];
+
+const mobileMenuSections = [
+  { title: 'Analysis', items: navItems.filter(n => ['/technicals', '/screener', '/compare', '/breadth', '/sentiment'].includes(n.to)) },
+  { title: 'Market', items: navItems.filter(n => ['/heatmap', '/movers', '/fii-dii', '/why-moving', '/intraday', '/short-term'].includes(n.to)) },
+  { title: 'Invest', items: navItems.filter(n => ['/ipo', '/earnings', '/news', '/research'].includes(n.to)) },
+  { title: 'Personal', items: navItems.filter(n => ['/portfolio', '/watchlist', '/journal'].includes(n.to)) },
+];
 
 export default function Layout() {
   const [refreshing, setRefreshing] = useState(false);
@@ -129,30 +141,36 @@ export default function Layout() {
         </div>
       </nav>
 
-      {/* Mobile Dropdown Menu */}
+      {/* Mobile Slide-up Menu */}
       {menuOpen && (
-        <div className="md:hidden fixed inset-0 top-12 z-40 bg-black/30" onClick={() => setMenuOpen(false)}>
-          <div className="bg-surface border-b border-border shadow-lg" onClick={(e) => e.stopPropagation()}>
-            <div className="grid grid-cols-4 gap-1 p-3">
-              {navItems.map(({ to, label, icon: Icon }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={to === '/'}
-                  onClick={() => setMenuOpen(false)}
-                  className={({ isActive }) =>
-                    `flex flex-col items-center gap-1 p-2.5 rounded-xl text-center transition-colors ${
-                      isActive
-                        ? 'bg-primary/10 text-primary'
-                        : 'text-text-secondary hover:bg-surface-hover'
-                    }`
-                  }
-                >
-                  <Icon className="w-5 h-5" />
-                  <span className="text-[10px] font-medium leading-tight">{label}</span>
-                </NavLink>
-              ))}
-            </div>
+        <div className="md:hidden fixed inset-0 z-40 bg-black/40" onClick={() => setMenuOpen(false)}>
+          <div className="absolute bottom-14 left-0 right-0 bg-surface rounded-t-2xl shadow-xl border-t border-border max-h-[70vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}>
+            <div className="w-10 h-1 bg-border rounded-full mx-auto mt-2 mb-1" />
+            {mobileMenuSections.map(section => (
+              <div key={section.title} className="px-3 pb-2">
+                <div className="text-[10px] font-semibold text-text-muted uppercase tracking-wider px-1 py-1.5">{section.title}</div>
+                <div className="grid grid-cols-4 gap-1">
+                  {section.items.map(({ to, label, icon: Icon }) => (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      end={to === '/'}
+                      onClick={() => setMenuOpen(false)}
+                      className={({ isActive }) =>
+                        `flex flex-col items-center gap-1 p-2 rounded-xl text-center transition-colors ${
+                          isActive ? 'bg-primary/10 text-primary' : 'text-text-secondary hover:bg-surface-hover'
+                        }`
+                      }
+                    >
+                      <Icon className="w-4.5 h-4.5" />
+                      <span className="text-[10px] font-medium leading-tight">{label}</span>
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <div className="h-2" />
           </div>
         </div>
       )}
