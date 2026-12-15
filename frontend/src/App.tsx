@@ -15,6 +15,12 @@ import WhyMoving from './pages/WhyMoving';
 import Portfolio from './pages/Portfolio';
 import Earnings from './pages/Earnings';
 import Journal from './pages/Journal';
+import TechnicalSignals from './pages/TechnicalSignals';
+import MarketMood from './pages/MarketMood';
+import NewsSentiment from './pages/NewsSentiment';
+import FiiDii from './pages/FiiDii';
+import PeerCompare from './pages/PeerCompare';
+import Alerts from './pages/Alerts';
 
 export default function App() {
   return (
@@ -23,19 +29,25 @@ export default function App() {
         <Route path="/" element={<Layout />}>
           <Route index element={<Overview />} />
           <Route path="heatmap" element={<Heatmap />} />
+          <Route path="mood" element={<MarketMood />} />
           <Route path="intraday" element={<Intraday />} />
           <Route path="short-term" element={<ShortTerm />} />
           <Route path="screener" element={<Screener />} />
+          <Route path="technicals" element={<TechnicalSignals />} />
+          <Route path="compare" element={<PeerCompare />} />
           <Route path="movers" element={<Movers />} />
           <Route path="breadth" element={<Breadth />} />
+          <Route path="fii-dii" element={<FiiDii />} />
           <Route path="why-moving" element={<WhyMoving />} />
           <Route path="ipo" element={<IPOCentre />} />
           <Route path="earnings" element={<Earnings />} />
+          <Route path="sentiment" element={<NewsSentiment />} />
           <Route path="portfolio" element={<Portfolio />} />
           <Route path="journal" element={<Journal />} />
           <Route path="news" element={<News />} />
           <Route path="research" element={<Research />} />
           <Route path="watchlist" element={<Watchlist />} />
+          <Route path="alerts" element={<Alerts />} />
         </Route>
       </Routes>
     </HashRouter>

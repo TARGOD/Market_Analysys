@@ -89,6 +89,31 @@ export async function fetchFiiDii(): Promise<any> {
   return data;
 }
 
+export async function fetchTechnicalOverview(): Promise<any> {
+  const { data } = await api.get('/technicals/overview');
+  return data;
+}
+
+export async function fetchTechnicalSignals(symbol: string): Promise<any> {
+  const { data } = await api.get(`/technicals/signals/${symbol}`);
+  return data;
+}
+
+export async function fetchMoodIndex(): Promise<any> {
+  const { data } = await api.get('/mood/index');
+  return data;
+}
+
+export async function fetchSentimentNews(query?: string): Promise<any> {
+  const { data } = await api.get('/sentiment/news', { params: { query } });
+  return data;
+}
+
+export async function fetchStockSentiment(symbol: string): Promise<any> {
+  const { data } = await api.get(`/sentiment/stock/${symbol}`);
+  return data;
+}
+
 export async function refreshData(): Promise<void> {
   await api.post('/refresh');
 }

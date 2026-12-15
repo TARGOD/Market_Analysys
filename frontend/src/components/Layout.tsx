@@ -18,25 +18,37 @@ import {
   PieChart,
   Calendar,
   BookOpen,
+  Gauge,
+  LineChart,
+  GitCompare,
+  ArrowLeftRight,
+  MessageSquare,
+  Bell,
 } from 'lucide-react';
 import { useState } from 'react';
 
 const navItems = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
+  { to: '/mood', label: 'Mood', icon: Gauge },
   { to: '/heatmap', label: 'Heatmap', icon: Grid3X3 },
-  { to: '/intraday', label: 'Intraday', icon: Zap },
   { to: '/screener', label: 'Screener', icon: Filter },
+  { to: '/technicals', label: 'Technicals', icon: LineChart },
+  { to: '/compare', label: 'Compare', icon: GitCompare },
   { to: '/movers', label: 'Movers', icon: BarChart3 },
   { to: '/breadth', label: 'Breadth', icon: Activity },
+  { to: '/fii-dii', label: 'FII/DII', icon: ArrowLeftRight },
   { to: '/why-moving', label: 'Why Moving', icon: HelpCircle },
+  { to: '/intraday', label: 'Intraday', icon: Zap },
   { to: '/short-term', label: 'Short-Term', icon: TrendingUp },
+  { to: '/sentiment', label: 'Sentiment', icon: MessageSquare },
   { to: '/earnings', label: 'Earnings', icon: Calendar },
+  { to: '/ipo', label: 'IPO Centre', icon: Landmark },
   { to: '/portfolio', label: 'Portfolio', icon: PieChart },
   { to: '/journal', label: 'Journal', icon: BookOpen },
-  { to: '/ipo', label: 'IPO Centre', icon: Landmark },
   { to: '/news', label: 'News', icon: Newspaper },
   { to: '/research', label: 'Research', icon: Search },
   { to: '/watchlist', label: 'Watchlist', icon: Star },
+  { to: '/alerts', label: 'Alerts', icon: Bell },
 ];
 
 const mobileNavItems = navItems.slice(0, 5);
