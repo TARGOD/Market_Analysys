@@ -114,6 +114,11 @@ export async function fetchStockSentiment(symbol: string): Promise<any> {
   return data;
 }
 
+export async function fetchDeepDive(symbol: string): Promise<any> {
+  const { data } = await api.get(`/deepdive/stock/${symbol}`);
+  return data;
+}
+
 export async function refreshData(): Promise<void> {
   await api.post('/refresh');
 }

@@ -21,6 +21,7 @@ import NewsSentiment from './pages/NewsSentiment';
 import FiiDii from './pages/FiiDii';
 import PeerCompare from './pages/PeerCompare';
 import Alerts from './pages/Alerts';
+import StockDeepDive from './pages/StockDeepDive';
 
 export default function App() {
   return (
@@ -48,6 +49,7 @@ export default function App() {
           <Route path="research" element={<Research />} />
           <Route path="watchlist" element={<Watchlist />} />
           <Route path="alerts" element={<Alerts />} />
+          <Route path="deep-dive" element={<StockDeepDive />} />
         </Route>
       </Routes>
     </HashRouter>

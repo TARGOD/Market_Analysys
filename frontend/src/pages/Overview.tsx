@@ -1,14 +1,25 @@
 import { useCallback } from 'react';
-import { AlertTriangle, Zap, Newspaper, Landmark } from 'lucide-react';
+import { AlertTriangle, Zap, Newspaper, Landmark, Gauge, Brain, LineChart, Bell, GitCompare, Activity, Filter, ArrowLeftRight } from 'lucide-react';
 import Card from '../components/Card';
 import PriceChange from '../components/PriceChange';
 import StatusBadge from '../components/StatusBadge';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
 import { useMarketData } from '../hooks/useMarketData';
-import { fetchIndices, fetchTopGainers, fetchTopLosers, fetchSectorPerformance, fetchNews, fetchIPOs, fetchDailyBrief } from '../services/api';
+import { fetchIndices, fetchTopGainers, fetchTopLosers, fetchSectorPerformance, fetchNews, fetchIPOs, fetchDailyBrief, fetchMoodIndex } from '../services/api';
 import type { IndexData, StockMover, SectorPerformance, NewsItem, IPOData, DailyBrief } from '../types/market';
 import { Link } from 'react-router-dom';
+
+const QUICK_NAV = [
+  { to: '/mood', label: 'Market Mood', icon: Gauge, color: 'text-purple-600 bg-purple-50' },
+  { to: '/deep-dive', label: 'Deep Dive', icon: Brain, color: 'text-indigo-600 bg-indigo-50' },
+  { to: '/technicals', label: 'Technicals', icon: LineChart, color: 'text-blue-600 bg-blue-50' },
+  { to: '/screener', label: 'Screener', icon: Filter, color: 'text-cyan-600 bg-cyan-50' },
+  { to: '/compare', label: 'Compare', icon: GitCompare, color: 'text-green-600 bg-green-50' },
+  { to: '/breadth', label: 'Breadth', icon: Activity, color: 'text-orange-600 bg-orange-50' },
+  { to: '/fii-dii', label: 'FII/DII', icon: ArrowLeftRight, color: 'text-pink-600 bg-pink-50' },
+  { to: '/alerts', label: 'Alerts', icon: Bell, color: 'text-amber-600 bg-amber-50' },
+];
 
 export default function Overview() {
   const indicesFetcher = useCallback(() => fetchIndices(), []);
@@ -18,6 +29,7 @@ export default function Overview() {
   const newsFetcher = useCallback(() => fetchNews(), []);
   const ipoFetcher = useCallback(() => fetchIPOs(), []);
   const briefFetcher = useCallback(() => fetchDailyBrief(), []);
+  const moodFetcher = useCallback(() => fetchMoodIndex(), []);
 
   const indices = useMarketData<IndexData[]>(indicesFetcher, 60000);
   const gainers = useMarketData<StockMover[]>(gainersFetcher, 60000);
@@ -26,6 +38,10 @@ export default function Overview() {
   const news = useMarketData<NewsItem[]>(newsFetcher, 300000);
   const ipos = useMarketData<IPOData[]>(ipoFetcher, 300000);
   const brief = useMarketData<DailyBrief>(briefFetcher, 300000);
+  const mood = useMarketData<any>(moodFetcher, 120000);
+
+  const moodLabel = (v: number) => v <= 20 ? 'Extreme Fear' : v <= 40 ? 'Fear' : v <= 60 ? 'Neutral' : v <= 80 ? 'Greed' : 'Extreme Greed';
+  const moodColor = (v: number) => v <= 20 ? 'text-red-600' : v <= 40 ? 'text-orange-500' : v <= 60 ? 'text-yellow-600' : v <= 80 ? 'text-green-500' : 'text-green-700';
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -65,6 +81,38 @@ export default function Overview() {
         </Card>
       )}
       {brief.loading && !brief.data && <LoadingSpinner message="Loading daily brief..." />}
+
+      {/* Quick Nav + Mood */}
+      <div className="grid lg:grid-cols-4 gap-3">
+        <div className="lg:col-span-3">
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+            {QUICK_NAV.map(n => (
+              <Link key={n.to} to={n.to}
+                className="flex flex-col items-center gap-1 p-2.5 rounded-xl border border-border bg-surface hover:shadow-sm hover:border-primary/20 transition-all group">
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${n.color} group-hover:scale-110 transition-transform`}>
+                  <n.icon className="w-4 h-4" />
+                </div>
+                <span className="text-[10px] text-text-secondary font-medium text-center leading-tight">{n.label}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <Link to="/mood" className="bg-surface border border-border rounded-xl p-4 hover:shadow-sm hover:border-primary/20 transition-all flex flex-col items-center justify-center">
+          {mood.data ? (
+            <>
+              <Gauge className="w-5 h-5 text-primary mb-1" />
+              <div className={`text-2xl font-bold ${moodColor(mood.data.score)}`}>{mood.data.score}</div>
+              <div className={`text-xs font-medium ${moodColor(mood.data.score)}`}>{moodLabel(mood.data.score)}</div>
+              <div className="text-[10px] text-text-muted mt-0.5">Market Mood</div>
+            </>
+          ) : (
+            <>
+              <Gauge className="w-5 h-5 text-text-muted mb-1" />
+              <div className="text-xs text-text-muted">Loading mood...</div>
+            </>
+          )}
+        </Link>
+      </div>
 
       {/* Market Indices */}
       <div>

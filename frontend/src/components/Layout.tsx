@@ -24,6 +24,7 @@ import {
   ArrowLeftRight,
   MessageSquare,
   Bell,
+  Brain,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -48,6 +49,7 @@ const navItems = [
   { to: '/news', label: 'News', icon: Newspaper },
   { to: '/research', label: 'Research', icon: Search },
   { to: '/watchlist', label: 'Watchlist', icon: Star },
+  { to: '/deep-dive', label: 'Deep Dive', icon: Brain },
   { to: '/alerts', label: 'Alerts', icon: Bell },
 ];
 

@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
-import { Bell, Plus, Trash2, X, TrendingUp, TrendingDown, Info, CheckCircle } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Bell, Plus, Trash2, X, TrendingUp, TrendingDown, Info, CheckCircle, Loader2 } from 'lucide-react';
+import { fetchScreener } from '../services/api';
 
 interface PriceAlert {
   id: string;
@@ -9,6 +10,7 @@ interface PriceAlert {
   createdAt: string;
   triggered: boolean;
   triggeredAt?: string;
+  currentPrice?: number;
 }
 
 const STORAGE_KEY = 'stockpulse_alerts';
@@ -38,6 +40,33 @@ export default function Alerts() {
   const [price, setPrice] = useState('');
   const [showGuide, setShowGuide] = useState(false);
   const [filter, setFilter] = useState<'all' | 'active' | 'triggered'>('all');
+  const [checking, setChecking] = useState(false);
+  const [lastChecked, setLastChecked] = useState<string | null>(null);
+  const checkedRef = useRef(false);
+
+  useEffect(() => {
+    if (checkedRef.current || alerts.filter(a => !a.triggered).length === 0) return;
+    checkedRef.current = true;
+    setChecking(true);
+    fetchScreener({ sort_by: 'mcapWeight', direction: 'desc' })
+      .then(res => {
+        const prices: Record<string, number> = {};
+        (res.data || []).forEach((s: any) => { prices[s.symbol] = s.price; });
+        setAlerts(prev => {
+          const updated = prev.map(a => {
+            const cp = prices[a.symbol];
+            if (!cp) return a;
+            const hit = a.condition === 'above' ? cp >= a.price : cp <= a.price;
+            return { ...a, currentPrice: cp, triggered: a.triggered || hit, triggeredAt: !a.triggered && hit ? new Date().toISOString() : a.triggeredAt };
+          });
+          saveAlerts(updated);
+          return updated;
+        });
+        setLastChecked(new Date().toLocaleTimeString());
+      })
+      .catch(() => {})
+      .finally(() => setChecking(false));
+  }, [alerts.length]);
 
   useEffect(() => { saveAlerts(alerts); }, [alerts]);
 
@@ -100,6 +129,16 @@ export default function Alerts() {
           <p className="text-blue-700"><strong>Note:</strong> Alerts are checked when you visit StockPulse. For real-time notifications, keep the tab open.</p>
           <p className="text-blue-600 text-xs">Your alerts are stored locally in your browser. They won't be available on other devices.</p>
         </div>
+      )}
+
+      {/* Live check status */}
+      {checking && (
+        <div className="flex items-center gap-2 text-xs text-primary bg-primary/5 border border-primary/20 rounded-lg px-3 py-2">
+          <Loader2 className="w-3.5 h-3.5 animate-spin" /> Checking live prices against your alerts...
+        </div>
+      )}
+      {lastChecked && !checking && (
+        <div className="text-xs text-text-muted">Prices checked at {lastChecked} (delayed ~15 min via Yahoo Finance)</div>
       )}
 
       {/* Stats */}
@@ -186,6 +225,7 @@ export default function Alerts() {
                 </div>
                 <div className="text-sm text-text-secondary mt-0.5">
                   Alert when price goes {alert.condition} ₹{alert.price.toLocaleString()}
+                  {alert.currentPrice && <span className="ml-2 text-text-muted">· Now: ₹{alert.currentPrice.toLocaleString()}</span>}
                 </div>
                 <div className="text-[10px] text-text-muted mt-0.5">
                   Created {new Date(alert.createdAt).toLocaleDateString()}
