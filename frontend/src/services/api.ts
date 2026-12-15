@@ -64,6 +64,31 @@ export async function fetchDailyBrief(): Promise<ApiResponse<DailyBrief>> {
   return data;
 }
 
+export async function fetchHeatmap(): Promise<any> {
+  const { data } = await api.get('/analytics/heatmap');
+  return data;
+}
+
+export async function fetchScreener(params?: Record<string, any>): Promise<any> {
+  const { data } = await api.get('/analytics/screener', { params });
+  return data;
+}
+
+export async function fetchBreadth(): Promise<any> {
+  const { data } = await api.get('/analytics/breadth');
+  return data;
+}
+
+export async function fetchWhyMoving(): Promise<any> {
+  const { data } = await api.get('/analytics/why-moving');
+  return data;
+}
+
+export async function fetchFiiDii(): Promise<any> {
+  const { data } = await api.get('/analytics/fii-dii');
+  return data;
+}
+
 export async function refreshData(): Promise<void> {
   await api.post('/refresh');
 }

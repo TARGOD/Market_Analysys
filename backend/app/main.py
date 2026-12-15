@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from .routers import market, trading, news, ipo, brief
+from .routers import market, trading, news, ipo, brief, analytics
 from .services.nse_service import nse_client
 
 logging.basicConfig(
@@ -49,6 +49,7 @@ app.include_router(trading.router)
 app.include_router(news.router)
 app.include_router(ipo.router)
 app.include_router(brief.router)
+app.include_router(analytics.router)
 
 
 @app.get("/api/health")
