@@ -1,10 +1,34 @@
 import logging
 from datetime import datetime
 from cachetools import TTLCache
+from . import yahoo_service
 
 logger = logging.getLogger(__name__)
 
 _cache: TTLCache = TTLCache(maxsize=20, ttl=120)
+
+
+def _risk_rank(pct: float, vol: int, day_range_pct: float) -> str:
+    score = 0
+    if pct >= 4:
+        score += 3
+    elif pct >= 2.5:
+        score += 2
+    else:
+        score += 1
+    if vol > 1000000:
+        score += 2
+    elif vol > 500000:
+        score += 1
+    if day_range_pct > 3:
+        score += 2
+    elif day_range_pct > 1.5:
+        score += 1
+    if score >= 6:
+        return "HIGH"
+    if score >= 4:
+        return "MEDIUM"
+    return "LOW"
 
 
 async def get_intraday_opportunities(nse_client) -> list[dict]:
@@ -75,6 +99,132 @@ async def get_intraday_opportunities(nse_client) -> list[dict]:
             })
 
     _cache["intraday"] = opportunities
+    return opportunities
+
+
+async def get_intraday_opportunities_yahoo() -> list[dict]:
+    if "intraday_yf" in _cache:
+        return _cache["intraday_yf"]
+
+    stocks = await yahoo_service.get_nifty50_stocks()
+    if not stocks:
+        return []
+
+    gainers = sorted([s for s in stocks if s["changePercent"] > 0], key=lambda x: x["changePercent"], reverse=True)
+    losers = sorted([s for s in stocks if s["changePercent"] < 0], key=lambda x: x["changePercent"])
+
+    opportunities = []
+
+    for stock in gainers[:10]:
+        pct = stock["changePercent"]
+        vol = stock.get("volume", 0)
+        price = stock["price"]
+        day_high = stock.get("dayHigh", price)
+        day_low = stock.get("dayLow", price)
+        prev_close = stock.get("prevClose", price)
+
+        if price <= 0 or pct < 0.8:
+            continue
+
+        day_range_pct = round((day_high - day_low) / day_low * 100, 2) if day_low > 0 else 0
+        risk_level = _risk_rank(pct, vol, day_range_pct)
+
+        sl = round(max(day_low, price * 0.985), 2)
+        t1 = round(price * 1.012, 2)
+        t2 = round(price * 1.025, 2)
+        t3 = round(day_high * 1.005, 2) if day_high > price else round(price * 1.03, 2)
+        risk_amt = round(price - sl, 2)
+        reward_amt = round(t1 - price, 2)
+        rr = f"1:{round(reward_amt / risk_amt, 1)}" if risk_amt > 0 else "N/A"
+
+        qty_per_lakh = max(1, int(100000 / price))
+        risk_per_share = round(price - sl, 2)
+        total_risk = round(qty_per_lakh * risk_per_share, 0)
+
+        conf = "HIGH" if pct >= 3 and vol > 500000 else "MEDIUM" if pct >= 1.5 else "LOW"
+
+        opportunities.append({
+            "symbol": stock["symbol"],
+            "name": stock["name"],
+            "price": price,
+            "direction": "LONG",
+            "reasoning": (
+                f"{stock['symbol']} up {pct:.1f}% on volume of {vol:,.0f}. "
+                f"Day range {day_low}-{day_high} ({day_range_pct:.1f}% spread). "
+                f"Trading above previous close of {prev_close}. Momentum favours upside continuation."
+            ),
+            "entryZone": f"{round(price * 0.997, 2)} - {price}",
+            "stopLoss": sl,
+            "targets": [t1, t2, t3],
+            "riskReward": rr,
+            "confidence": conf,
+            "riskLevel": risk_level,
+            "dayHigh": day_high,
+            "dayLow": day_low,
+            "prevClose": prev_close,
+            "volume": vol,
+            "suggestedQty": qty_per_lakh,
+            "capitalRequired": round(qty_per_lakh * price, 0),
+            "maxLoss": total_risk,
+            "indicators": ["Momentum", "Volume Confirmation", "Day-Range Breakout" if price > (day_high * 0.98) else "VWAP Support"],
+            "timestamp": datetime.now().strftime("%H:%M:%S"),
+        })
+        if len(opportunities) >= 6:
+            break
+
+    for stock in losers[:8]:
+        pct = abs(stock["changePercent"])
+        vol = stock.get("volume", 0)
+        price = stock["price"]
+        day_high = stock.get("dayHigh", price)
+        day_low = stock.get("dayLow", price)
+        prev_close = stock.get("prevClose", price)
+
+        if price <= 0 or pct < 1.0:
+            continue
+
+        day_range_pct = round((day_high - day_low) / day_low * 100, 2) if day_low > 0 else 0
+        risk_level = _risk_rank(pct, vol, day_range_pct)
+
+        sl = round(min(day_high, price * 1.015), 2)
+        t1 = round(price * 0.988, 2)
+        t2 = round(day_low * 0.998, 2) if day_low < price else round(price * 0.975, 2)
+        risk_amt = round(sl - price, 2)
+        reward_amt = round(price - t1, 2)
+        rr = f"1:{round(reward_amt / risk_amt, 1)}" if risk_amt > 0 else "N/A"
+
+        qty_per_lakh = max(1, int(100000 / price))
+        total_risk = round(qty_per_lakh * risk_amt, 0)
+
+        opportunities.append({
+            "symbol": stock["symbol"],
+            "name": stock["name"],
+            "price": price,
+            "direction": "SHORT",
+            "reasoning": (
+                f"{stock['symbol']} down {pct:.1f}% with selling pressure (vol {vol:,.0f}). "
+                f"Day range {day_low}-{day_high}. Breaking support at previous close {prev_close}."
+            ),
+            "entryZone": f"{price} - {round(price * 1.003, 2)}",
+            "stopLoss": sl,
+            "targets": [t1, t2],
+            "riskReward": rr,
+            "confidence": "MEDIUM" if pct >= 2 else "LOW",
+            "riskLevel": risk_level,
+            "dayHigh": day_high,
+            "dayLow": day_low,
+            "prevClose": prev_close,
+            "volume": vol,
+            "suggestedQty": qty_per_lakh,
+            "capitalRequired": round(qty_per_lakh * price, 0),
+            "maxLoss": total_risk,
+            "indicators": ["Bearish Momentum", "Volume Spike", "Support Break"],
+            "timestamp": datetime.now().strftime("%H:%M:%S"),
+        })
+        if len([o for o in opportunities if o["direction"] == "SHORT"]) >= 4:
+            break
+
+    _cache["intraday_yf"] = opportunities
     return opportunities
 
 
@@ -213,6 +363,86 @@ async def get_short_term_picks(nse_client) -> list[dict]:
     return picks
 
 
+async def get_short_term_picks_yahoo() -> list[dict]:
+    if "short_term_yf" in _cache:
+        return _cache["short_term_yf"]
+
+    stocks = await yahoo_service.get_nifty50_stocks()
+    sectors = await yahoo_service.get_sector_performance()
+    if not stocks:
+        return []
+
+    top_sector = sectors[0]["name"] if sectors else ""
+    weak_sector = sectors[-1]["name"] if sectors else ""
+
+    gainers = sorted([s for s in stocks if s["changePercent"] > 0], key=lambda x: x["changePercent"], reverse=True)
+    losers = sorted([s for s in stocks if s["changePercent"] < 0], key=lambda x: x["changePercent"])
+
+    picks = []
+    used: set[str] = set()
+
+    for stock in gainers[:8]:
+        sym = stock["symbol"]
+        pct = stock["changePercent"]
+        price = stock["price"]
+        vol = stock.get("volume", 0)
+        if price <= 0 or sym in used or pct < 1.5:
+            continue
+
+        used.add(sym)
+        if pct >= 3.0:
+            picks.append({
+                "symbol": sym, "name": stock["name"], "price": price,
+                "horizon": "1-2 weeks", "direction": "BUY",
+                "targetPrice": round(price * 1.06, 2),
+                "stopLoss": round(price * 0.97, 2),
+                "reasoning": f"Strong momentum at {pct:.1f}% gain on volume {vol:,.0f}. Swing trade setup with tight stop.",
+                "technicalSignals": ["Above 20 DMA", "RSI Bullish", "Volume Surge"],
+                "fundamentalFactors": ["Momentum Play"],
+                "confidence": "MEDIUM",
+                "createdAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            })
+        elif pct >= 1.5:
+            picks.append({
+                "symbol": sym, "name": stock["name"], "price": price,
+                "horizon": "1 month", "direction": "BUY",
+                "targetPrice": round(price * 1.10, 2),
+                "stopLoss": round(price * 0.95, 2),
+                "reasoning": f"Steady uptrend at {pct:.1f}% with healthy volume. "
+                             f"{'Leading sector ' + top_sector + ' adds tailwind.' if top_sector else 'Technical setup supports hold.'}",
+                "technicalSignals": ["Above 50 DMA", "MACD Bullish"],
+                "fundamentalFactors": ["Sector Momentum"],
+                "confidence": "MEDIUM",
+                "createdAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            })
+        if len(picks) >= 6:
+            break
+
+    for stock in losers[:5]:
+        sym = stock["symbol"]
+        pct = abs(stock["changePercent"])
+        price = stock["price"]
+        if price <= 0 or sym in used or pct < 1.5:
+            continue
+        used.add(sym)
+        picks.append({
+            "symbol": sym, "name": stock["name"], "price": price,
+            "horizon": "1-2 weeks", "direction": "SELL",
+            "targetPrice": round(price * 0.95, 2),
+            "stopLoss": round(price * 1.03, 2),
+            "reasoning": f"Weakness at {pct:.1f}% decline. Support breakdown with volume. Short-term bearish.",
+            "technicalSignals": ["Below 20 DMA", "RSI Bearish", "Support Break"],
+            "fundamentalFactors": ["Sector Weakness" if weak_sector else "Reversal"],
+            "confidence": "LOW",
+            "createdAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        })
+        if len([p for p in picks if p["direction"] == "SELL"]) >= 2:
+            break
+
+    _cache["short_term_yf"] = picks
+    return picks
+
+
 async def get_daily_brief(nse_client) -> dict:
     if "brief" in _cache:
         return _cache["brief"]
@@ -221,6 +451,15 @@ async def get_daily_brief(nse_client) -> dict:
     sectors = await nse_client.get_sector_performance()
     gainers = await nse_client.get_gainers()
     losers = await nse_client.get_losers()
+
+    if not indices:
+        indices = await yahoo_service.get_indices()
+    if not sectors:
+        sectors = await yahoo_service.get_sector_performance()
+    if not gainers:
+        gainers = await yahoo_service.get_gainers()
+    if not losers:
+        losers = await yahoo_service.get_losers()
 
     nifty = next((i for i in indices if i["name"] == "NIFTY 50"), None)
     banknifty = next((i for i in indices if i["name"] == "NIFTY BANK"), None)

@@ -39,6 +39,14 @@ export interface IntradayOpportunity {
   confidence: 'HIGH' | 'MEDIUM' | 'LOW';
   indicators: string[];
   timestamp: string;
+  riskLevel?: 'HIGH' | 'MEDIUM' | 'LOW';
+  dayHigh?: number;
+  dayLow?: number;
+  prevClose?: number;
+  volume?: number;
+  suggestedQty?: number;
+  capitalRequired?: number;
+  maxLoss?: number;
 }
 
 export interface NewsItem {
