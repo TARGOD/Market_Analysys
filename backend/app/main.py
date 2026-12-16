@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from .routers import market, trading, news, ipo, brief, analytics, technicals, mood, sentiment, deepdive, tradetools
+from .routers import market, trading, news, ipo, brief, analytics, technicals, mood, sentiment, deepdive, tradetools, virtual_trader
 from .services.nse_service import nse_client
 
 logging.basicConfig(
@@ -55,6 +55,7 @@ app.include_router(mood.router)
 app.include_router(sentiment.router)
 app.include_router(deepdive.router)
 app.include_router(tradetools.router)
+app.include_router(virtual_trader.router)
 
 
 @app.get("/api/health")

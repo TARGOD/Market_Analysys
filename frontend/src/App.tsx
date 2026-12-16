@@ -24,6 +24,7 @@ import Alerts from './pages/Alerts';
 import StockDeepDive from './pages/StockDeepDive';
 import SignalAlerts from './pages/SignalAlerts';
 import TradingTools from './pages/TradingTools';
+import VirtualTrader from './pages/VirtualTrader';
 
 export default function App() {
   return (
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="deep-dive" element={<StockDeepDive />} />
           <Route path="signals" element={<SignalAlerts />} />
           <Route path="tools" element={<TradingTools />} />
+          <Route path="virtual-trader" element={<VirtualTrader />} />
         </Route>
       </Routes>
     </HashRouter>

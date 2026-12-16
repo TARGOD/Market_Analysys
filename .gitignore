@@ -16,3 +16,7 @@ venv/
 Thumbs.db
 *.log
 .claude/
+day-trader-skill/
+tradermonty-skills/
+trader/journal/
+trader/state/

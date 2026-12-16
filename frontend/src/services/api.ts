@@ -149,6 +149,39 @@ export async function fetchRiskCheck(params: {
   return data;
 }
 
+// Virtual Trader APIs
+export async function runMorningScan(): Promise<any> {
+  const { data } = await api.post('/trader/scan');
+  return data;
+}
+
+export async function runEodCheck(targetDate?: string): Promise<any> {
+  const { data } = await api.post('/trader/eod-check', null, {
+    params: targetDate ? { target_date: targetDate } : {},
+  });
+  return data;
+}
+
+export async function fetchJournal(days: number = 7): Promise<any> {
+  const { data } = await api.get('/trader/journal', { params: { days } });
+  return data;
+}
+
+export async function fetchJournalDay(date: string): Promise<any> {
+  const { data } = await api.get(`/trader/journal/${date}`);
+  return data;
+}
+
+export async function fetchTraderReview(days: number = 7): Promise<any> {
+  const { data } = await api.get('/trader/review', { params: { days } });
+  return data;
+}
+
+export async function fetchTraderStats(): Promise<any> {
+  const { data } = await api.get('/trader/stats');
+  return data;
+}
+
 export async function refreshData(): Promise<void> {
   await api.post('/refresh');
 }

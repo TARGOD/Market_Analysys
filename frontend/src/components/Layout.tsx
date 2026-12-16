@@ -53,6 +53,7 @@ const navItems = [
   { to: '/deep-dive', label: 'Deep Dive', icon: Brain },
   { to: '/signals', label: 'Signals', icon: Zap },
   { to: '/tools', label: 'Trade Tools', icon: Crosshair },
+  { to: '/virtual-trader', label: 'Virtual Trader', icon: RefreshCw },
   { to: '/alerts', label: 'Alerts', icon: Bell },
 ];
 

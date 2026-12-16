@@ -1,0 +1,18 @@
+[{
+  "symbol": "RELIANCE.NS",
+  "side": "buy",
+  "qty": "2",
+  "type": "market",
+  "time_in_force": "day",
+  "order_class": "bracket",
+  "take_profit_limit_price": "1280.00",
+  "stop_loss_stop_price": "1240.00",
+  "plan": {
+    "entry": 1260.0,
+    "stop": 1240.0,
+    "target": 1280.0,
+    "risk_per_share": 20.0,
+    "max_loss": 40.0,
+    "setup": "level"
+  }
+}]

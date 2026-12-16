@@ -1,0 +1,13 @@
+{
+  "symbol": "RELIANCE.NS",
+  "side": "buy",
+  "date": "2026-12-16",
+  "entry": 1260,
+  "stop": 1240,
+  "target": 1280,
+  "entry_time": "10:15 AM",
+  "setup": "level",
+  "interval": "5m",
+  "opening_range": {"minutes": 15},
+  "stop_rule": "pct"
+}
