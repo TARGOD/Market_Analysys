@@ -25,6 +25,7 @@ import {
   MessageSquare,
   Bell,
   Brain,
+  Crosshair,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -51,6 +52,7 @@ const navItems = [
   { to: '/watchlist', label: 'Watchlist', icon: Star },
   { to: '/deep-dive', label: 'Deep Dive', icon: Brain },
   { to: '/signals', label: 'Signals', icon: Zap },
+  { to: '/tools', label: 'Trade Tools', icon: Crosshair },
   { to: '/alerts', label: 'Alerts', icon: Bell },
 ];
 
@@ -62,7 +64,7 @@ const mobileNavItems = [
 ];
 
 const mobileMenuSections = [
-  { title: 'Analysis', items: navItems.filter(n => ['/technicals', '/screener', '/compare', '/breadth', '/sentiment', '/signals'].includes(n.to)) },
+  { title: 'Analysis', items: navItems.filter(n => ['/technicals', '/screener', '/compare', '/breadth', '/sentiment', '/signals', '/tools'].includes(n.to)) },
   { title: 'Market', items: navItems.filter(n => ['/heatmap', '/movers', '/fii-dii', '/why-moving', '/intraday', '/short-term'].includes(n.to)) },
   { title: 'Invest', items: navItems.filter(n => ['/ipo', '/earnings', '/news', '/research'].includes(n.to)) },
   { title: 'Personal', items: navItems.filter(n => ['/portfolio', '/watchlist', '/journal'].includes(n.to)) },

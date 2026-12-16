@@ -23,6 +23,7 @@ import PeerCompare from './pages/PeerCompare';
 import Alerts from './pages/Alerts';
 import StockDeepDive from './pages/StockDeepDive';
 import SignalAlerts from './pages/SignalAlerts';
+import TradingTools from './pages/TradingTools';
 
 export default function App() {
   return (
@@ -52,6 +53,7 @@ export default function App() {
           <Route path="alerts" element={<Alerts />} />
           <Route path="deep-dive" element={<StockDeepDive />} />
           <Route path="signals" element={<SignalAlerts />} />
+          <Route path="tools" element={<TradingTools />} />
         </Route>
       </Routes>
     </HashRouter>

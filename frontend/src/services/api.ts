@@ -124,6 +124,31 @@ export async function fetchDeepDive(symbol: string): Promise<any> {
   return data;
 }
 
+export async function fetchPositionSize(params: {
+  symbol: string; entry: number; stop: number; target: number;
+  budget?: number; max_loss_per_trade?: number; side?: string;
+}): Promise<any> {
+  const { data } = await api.post('/tools/position-size', params);
+  return data;
+}
+
+export async function fetchSimulation(params: {
+  symbol: string; entry: number; stop: number; target: number;
+  side?: string; replays?: number; entry_bar?: number;
+}): Promise<any> {
+  const { data } = await api.post('/tools/simulate', params);
+  return data;
+}
+
+export async function fetchRiskCheck(params: {
+  symbol: string; entry: number; stop: number; target: number;
+  quantity: number; budget?: number; side?: string;
+  daily_loss_so_far?: number; existing_positions?: number;
+}): Promise<any> {
+  const { data } = await api.post('/tools/risk-check', params);
+  return data;
+}
+
 export async function refreshData(): Promise<void> {
   await api.post('/refresh');
 }
